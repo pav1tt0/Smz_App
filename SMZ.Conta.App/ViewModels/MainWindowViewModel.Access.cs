@@ -12,6 +12,7 @@ public sealed partial class MainWindowViewModel
     private readonly AccessService _accessService = new();
     private AccessSession _session = AccessSession.SystemAdministrator;
     private AccessUserSummary? _selectedAccessUser;
+    private AccessRole _accessRoleToAssign;
 
     public ObservableCollection<AccessUserSummary> AccessUsers { get; private set; } = [];
     public RelayCommand CreateAccessUserCommand { get; private set; } = null!;
@@ -21,7 +22,23 @@ public sealed partial class MainWindowViewModel
     public RelayCommand ChangeOwnPasswordCommand { get; private set; } = null!;
 
     public bool IsAdministrator => _session.IsAdministrator;
-    public bool IsBaseUser => !IsAdministrator;
+    public bool IsBaseUser => _session.Role == AccessRole.Base;
+    public bool CanManageOperations => _session.CanManageOperations;
+    public AccessRole AccessRoleToAssign
+    {
+        get => _accessRoleToAssign;
+        set
+        {
+            if (SetProperty(ref _accessRoleToAssign, value)) ToggleAccessRoleCommand.RaiseCanExecuteChanged();
+        }
+    }
+    public bool CanAccessSection(int index) => index switch
+    {
+        ServicesSectionIndex or ReportsSectionIndex => true,
+        HomeSectionIndex or PersonalSectionIndex or ArchiveSectionIndex or AccountingSectionIndex => CanManageOperations,
+        SettingsSectionIndex => IsAdministrator,
+        _ => false,
+    };
     public string CurrentUserDisplay => _session.UserDisplayName;
     public string CurrentRoleDisplay => _session.RoleDisplayName;
 
@@ -32,19 +49,16 @@ public sealed partial class MainWindowViewModel
         {
             if (SetProperty(ref _selectedAccessUser, value))
             {
+                AccessRoleToAssign = value?.Role ?? AccessRole.Base;
                 ResetAccessPasswordCommand.RaiseCanExecuteChanged();
                 ToggleAccessUserCommand.RaiseCanExecuteChanged();
                 ToggleAccessRoleCommand.RaiseCanExecuteChanged();
                 OnPropertyChanged(nameof(SelectedAccessUserActionLabel));
-                OnPropertyChanged(nameof(SelectedAccessUserRoleActionLabel));
             }
         }
     }
 
     public string SelectedAccessUserActionLabel => SelectedAccessUser?.IsActive == true ? "Sospendi" : "Riattiva";
-    public string SelectedAccessUserRoleActionLabel =>
-        SelectedAccessUser?.Role == AccessRole.Administrator ? "Imposta Base" : "Rendi amministratore";
-
     private void InitializeAccessManagement(AccessSession session)
     {
         _session = session;
@@ -52,7 +66,8 @@ public sealed partial class MainWindowViewModel
         CreateAccessUserCommand = new RelayCommand(CreateAccessUser, () => IsAdministrator);
         ResetAccessPasswordCommand = new RelayCommand(ResetAccessPassword, () => IsAdministrator && SelectedAccessUser is not null);
         ToggleAccessUserCommand = new RelayCommand(ToggleAccessUser, () => IsAdministrator && SelectedAccessUser is not null);
-        ToggleAccessRoleCommand = new RelayCommand(ToggleAccessRole, () => IsAdministrator && SelectedAccessUser is not null);
+        ToggleAccessRoleCommand = new RelayCommand(ToggleAccessRole,
+            () => IsAdministrator && SelectedAccessUser is not null && SelectedAccessUser.Role != AccessRoleToAssign);
         ChangeOwnPasswordCommand = new RelayCommand(ChangeOwnPassword, () => _session.PerId > 0);
         if (IsAdministrator && _session.PerId > 0)
         {
@@ -105,7 +120,7 @@ public sealed partial class MainWindowViewModel
     private void ToggleAccessRole()
     {
         if (SelectedAccessUser is null) return;
-        var role = SelectedAccessUser.Role == AccessRole.Administrator ? AccessRole.Base : AccessRole.Administrator;
+        var role = AccessRoleToAssign;
         if (MessageBox.Show($"Assegnare il profilo {role.ToDisplayName()} al PerID {SelectedAccessUser.PerId}?",
                 "Gestione accessi", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         try
@@ -141,7 +156,14 @@ public sealed partial class MainWindowViewModel
         if (IsAdministrator) return true;
         MessageBox.Show("Operazione riservata agli amministratori.", "Accesso non consentito",
             MessageBoxButton.OK, MessageBoxImage.Warning);
-        Stato = "Operazione non consentita al profilo Base.";
+        Stato = "Operazione riservata al profilo Admin.";
+        return false;
+    }
+
+    private bool EnsureOperationalAccess()
+    {
+        if (CanManageOperations) return true;
+        Stato = "Operazione non consentita al profilo Utente base.";
         return false;
     }
 }

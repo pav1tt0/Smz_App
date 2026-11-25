@@ -2,6 +2,7 @@ bin/
 obj/
 .vs/
 artifacts/
+Dati/
 dist/
 build-verify/
 .codex-build/

@@ -165,7 +165,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void DisattivaPersonaleDaOggi()
     {
-        if (!EnsureAdministratorAccess())
+        if (!EnsureOperationalAccess())
         {
             return;
         }
@@ -221,7 +221,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void EliminaPersonaleDefinitivamente()
     {
-        if (!EnsureAdministratorAccess())
+        if (!EnsureOperationalAccess())
         {
             return;
         }
@@ -263,7 +263,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void RipristinaArchivioDaParametro(object? parameter)
     {
-        if (!EnsureAdministratorAccess())
+        if (!EnsureOperationalAccess())
         {
             return;
         }
@@ -326,7 +326,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void EliminaArchivioDefinitivamenteDaParametro(object? parameter)
     {
-        if (!EnsureAdministratorAccess())
+        if (!EnsureOperationalAccess())
         {
             return;
         }

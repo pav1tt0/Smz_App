@@ -30,6 +30,9 @@ internal static partial class Program
             DatabaseInitializer.EnsureDatabase();
 
             Run("database isolato", TestDatabaseIsolato);
+            Run("correzione PerID: collegamenti, chiusure, account e backup", TestCorrezioneIdentitaCompleta);
+            Run("correzione PerID: autorizzazioni, rifiuti e rollback", TestCorrezioneIdentitaRifiuti);
+            Run("correzione PerID: interfaccia admin e nomi senza numeri", TestCorrezioneIdentitaInterfaccia);
             Run("separazione dati pacchetto test", TestProfiloDatiPacchetto);
             Run("ridisposizione campi e ripristino layout", TestAdaptiveGrid);
             Run("schede adattate alla larghezza", TestAdaptiveCards);
@@ -72,7 +75,12 @@ internal static partial class Program
             Run("chiusure mensili conservate e rigenerate su richiesta", TestRigenerazioneImportiMensili);
             Run("ripartizione straordinario stampa servizio", TestRipartizioneStraordinarioStampa);
             Run("autenticazione e ruoli di accesso", TestAccessi);
+            Run("tre livelli: migrazione account e permessi", TestTreLivelliAccesso);
+            Run("riepiloghi mensili assistenza e fuori sede", TestRiepiloghiMensili);
+            Run("facsimili Word e stampe A4 con continuazioni", TestFacsimiliMensili);
             Run("ripristino backup sicuro", TestRipristinoBackupSicuro);
+            Run("destinazioni backup persistenti e ripristino", TestDestinazioniBackup);
+            Run("scelta dispositivo e cartella backup", TestSceltaDispositivoBackup);
             Run("installazione con dati e account esistenti", TestOperationalDatabaseSetup);
             Run("importazione comprende dati SQLite WAL", TestOperationalDatabaseWal);
             Run("avvio usa il database installato senza ripiego", TestInstalledDatabaseConfiguration);
@@ -838,8 +846,8 @@ internal static partial class Program
 
         var baseViewModel = new MainWindowViewModel(baseSession);
         baseViewModel.SezioneAttivaIndex = 0;
-        AssertEqual(2, baseViewModel.SezioneAttivaIndex, "Sezione consentita al profilo Base");
-        AssertTrue(!baseViewModel.IsWelcomeVisible, "Il profilo Base non entra direttamente nella sezione Personale.");
+        AssertEqual(1, baseViewModel.SezioneAttivaIndex, "Sezione iniziale servizi per il profilo Base");
+        AssertTrue(!baseViewModel.IsWelcomeVisible, "Il profilo Base non entra direttamente nella sezione Servizi.");
         AssertTrue(!baseViewModel.DeleteCommand.CanExecute(null), "Il profilo Base puo cessare il personale.");
 
         accessService.SetUserRole(101, 201, AccessRole.Administrator);

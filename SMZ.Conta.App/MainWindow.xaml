@@ -517,7 +517,7 @@
                     <StackPanel x:Name="SidebarNavigation">
                     <Button Command="{Binding NavigateSectionCommand}"
                             CommandParameter="0"
-                            Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVisibilityConverter}}">
+                            Visibility="{Binding CanManageOperations, Converter={StaticResource BoolToVisibilityConverter}}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
                                 <Style.Triggers>
@@ -543,8 +543,7 @@
                     </Button>
 
                     <Button Command="{Binding NavigateSectionCommand}"
-                            CommandParameter="1"
-                            Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVisibilityConverter}}">
+                            CommandParameter="1">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
                                 <Style.Triggers>
@@ -577,7 +576,8 @@
                     </Button>
 
                     <Button Command="{Binding NavigateSectionCommand}"
-                            CommandParameter="2">
+                            CommandParameter="2"
+                            Visibility="{Binding CanManageOperations, Converter={StaticResource BoolToVisibilityConverter}}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
                                 <Style.Triggers>
@@ -607,7 +607,7 @@
 
                     <Button Command="{Binding NavigateSectionCommand}"
                             CommandParameter="3"
-                            Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVisibilityConverter}}">
+                            Visibility="{Binding CanManageOperations, Converter={StaticResource BoolToVisibilityConverter}}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
                                 <Style.Triggers>
@@ -636,7 +636,7 @@
 
                     <Button Command="{Binding NavigateSectionCommand}"
                             CommandParameter="4"
-                            Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVisibilityConverter}}">
+                            Visibility="{Binding CanManageOperations, Converter={StaticResource BoolToVisibilityConverter}}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
                                 <Style.Triggers>
@@ -666,8 +666,7 @@
                     </Button>
 
                     <Button Command="{Binding NavigateSectionCommand}"
-                            CommandParameter="5"
-                            Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVisibilityConverter}}">
+                            CommandParameter="5">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource SidebarNavButtonStyle}">
                                 <Style.Triggers>
@@ -691,6 +690,28 @@
                             </Canvas>
                             <TextBlock Grid.Column="1"
                                        Text="Stampe e report"
+                                       VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+
+                    <Button Click="GestioneMissioni_Click"
+                            Style="{StaticResource SidebarNavButtonStyle}"
+                            Visibility="{Binding CanManageOperations, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="42" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Canvas Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Rectangle Canvas.Left="9" Canvas.Top="4" Width="8" Height="7"
+                                           Stroke="#FFFFFF" StrokeThickness="2.4" RadiusX="1.5" RadiusY="1.5" />
+                                <Rectangle Canvas.Left="3" Canvas.Top="9" Width="20" Height="15"
+                                           Fill="#FFFFFF" RadiusX="2" RadiusY="2" />
+                                <Rectangle Canvas.Left="8" Canvas.Top="9" Width="2" Height="15" Fill="#0E5AA7" />
+                                <Rectangle Canvas.Left="16" Canvas.Top="9" Width="2" Height="15" Fill="#0E5AA7" />
+                            </Canvas>
+                            <TextBlock Grid.Column="1"
+                                       Text="Gestione missioni"
                                        VerticalAlignment="Center" />
                         </Grid>
                     </Button>
@@ -834,31 +855,29 @@
                             SelectedIndex="{Binding SezioneAttivaIndex}"
                             Style="{StaticResource HiddenTabControlStyle}">
                     <TabItem Header="Home"
-                             Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVisibilityConverter}}">
+                             Visibility="{Binding CanManageOperations, Converter={StaticResource BoolToVisibilityConverter}}">
                         <views:HomeView />
                     </TabItem>
 
-                    <TabItem Header="Servizio giornaliero"
-                             Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <TabItem Header="Servizio giornaliero">
                         <views:ServizioGiornalieroView />
                     </TabItem>
 
-                    <TabItem Header="Scheda personale">
+                    <TabItem Header="Scheda personale" Visibility="{Binding CanManageOperations, Converter={StaticResource BoolToVisibilityConverter}}">
                         <views:PersonaleView />
                     </TabItem>
 
                     <TabItem Header="Backup e archivio"
-                             Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVisibilityConverter}}">
+                             Visibility="{Binding CanManageOperations, Converter={StaticResource BoolToVisibilityConverter}}">
                         <views:BackupArchiveView />
                     </TabItem>
 
                     <TabItem Header="Contabilita"
-                             Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVisibilityConverter}}">
+                             Visibility="{Binding CanManageOperations, Converter={StaticResource BoolToVisibilityConverter}}">
                         <views:ContabilitaView />
                     </TabItem>
 
-                    <TabItem Header="Stampe e report"
-                             Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <TabItem Header="Stampe e report">
                         <views:ReportsView />
                     </TabItem>
 

@@ -11,6 +11,7 @@ using SMZ.Conta.App.Data;
 using SMZ.Conta.App.Infrastructure;
 using SMZ.Conta.App.Models;
 using SMZ.Conta.App.Printing;
+using SMZ.Conta.App.Views;
 
 namespace SMZ.Conta.App.ViewModels;
 
@@ -38,75 +39,39 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    private void CreaBackupEsternoManuale()
-    {
-        if (string.IsNullOrWhiteSpace(_backupSettings.ExternalBackupDirectory))
-        {
-            ConfiguraCartellaBackupEsterno();
-            if (string.IsNullOrWhiteSpace(_backupSettings.ExternalBackupDirectory))
-            {
-                return;
-            }
-        }
-
-        try
-        {
-            var result = _backupService.CreateExternalBackup(_backupSettings.ExternalBackupDirectory, "manual");
-            AggiornaStatoBackup();
-            Stato = $"Backup esterno creato: {Path.GetFileName(result.BackupPath)}";
-            MessageBox.Show(
-                $"Backup esterno creato in:\n{result.BackupPath}",
-                "Backup esterno",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(ex.Message, "Backup esterno", MessageBoxButton.OK, MessageBoxImage.Warning);
-            Stato = "Backup esterno non riuscito.";
-        }
-    }
+    private void CreaBackupEsternoManuale() => ConfiguraDestinazioneBackup(external: true);
 
     private void ConfiguraCartellaBackupEsterno()
     {
-        var dialog = new OpenFolderDialog
-        {
-            Title = "Seleziona la cartella per il backup esterno",
-            InitialDirectory = Directory.Exists(_backupSettings.ExternalBackupDirectory)
-                ? _backupSettings.ExternalBackupDirectory
-                : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-        };
+        ConfiguraDestinazioneBackup(external: true);
+    }
 
-        if (dialog.ShowDialog() != true)
-        {
-            return;
-        }
+    private void ConfiguraCartellaBackupLocale() => ConfiguraDestinazioneBackup(external: false);
 
-        _backupSettings.ExternalBackupDirectory = dialog.FolderName;
-        _backupService.SaveSettings(_backupSettings);
-        AggiornaStatoBackup();
-        Stato = $"Cartella backup esterno impostata: {_backupSettings.ExternalBackupDirectory}";
-
+    private void ConfiguraDestinazioneBackup(bool external)
+    {
+        var title = external ? "Backup esterno" : "Backup locale";
+        var dialog = new BackupDestinationWindow(external,
+            external ? _backupSettings.ExternalBackupDirectory : _backupService.LocalBackupDirectory)
+        { Owner = Application.Current.MainWindow };
+        if (dialog.ShowDialog() != true) return;
         try
         {
-            var result = _backupService.CreateExternalBackup(_backupSettings.ExternalBackupDirectory, "configure-external");
+            var result = external
+                ? _backupService.ConfigureExternalBackupDirectory(dialog.SelectedDirectory)
+                : _backupService.ConfigureLocalBackupDirectory(dialog.SelectedDirectory);
+            var saved = _backupService.LoadSettings();
+            _backupSettings.LocalBackupDirectory = saved.LocalBackupDirectory;
+            _backupSettings.ExternalBackupDirectory = saved.ExternalBackupDirectory;
             AggiornaStatoBackup();
-            Stato = $"Cartella backup esterno impostata e primo backup creato: {Path.GetFileName(result.BackupPath)}";
-            MessageBox.Show(
-                $"Cartella backup esterno impostata.\n\nPrimo backup creato in:\n{result.BackupPath}",
-                "Backup esterno",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
+            Stato = $"{title}: cartella impostata e primo backup creato.";
+            MessageBox.Show($"Destinazione salvata.\n\nPrimo backup creato in:\n{result.BackupPath}\n\nI backup precedenti restano nella loro cartella.",
+                title, MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            AggiornaStatoBackup();
-            MessageBox.Show(
-                $"Cartella impostata, ma il primo backup esterno non e riuscito.\n\n{ex.Message}",
-                "Backup esterno",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-            Stato = $"Cartella backup esterno impostata, ma primo backup non riuscito: {ex.Message}";
+            MessageBox.Show($"La destinazione precedente resta in uso.\n\n{ex.Message}", title, MessageBoxButton.OK, MessageBoxImage.Warning);
+            Stato = $"{title}: cambio destinazione non riuscito.";
         }
     }
 
@@ -221,9 +186,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             return _backupSettings.ExternalBackupDirectory;
         }
 
-        if (Directory.Exists(DatabasePaths.LocalBackupDirectory))
+        if (Directory.Exists(_backupService.LocalBackupDirectory))
         {
-            return DatabasePaths.LocalBackupDirectory;
+            return _backupService.LocalBackupDirectory;
         }
 
         return Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);

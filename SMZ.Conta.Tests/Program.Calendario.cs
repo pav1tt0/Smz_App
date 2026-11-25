@@ -155,13 +155,24 @@ internal static partial class Program
             home.Arrange(new Rect(0, 0, 1050, home.DesiredSize.Height));
             var cards = DiscendentiCalendario<AdaptiveUniformGrid>(home).Single();
             AssertEqual(6, cards.Children.Count, "Sei moduli nella dashboard");
-            var parametri = cards.Children.OfType<Button>().Select(b => b.CommandParameter.ToString()).ToArray();
-            AssertTrue(parametri.SequenceEqual(new[] { "1", "2", "4", "3", "5", "6" }), "Ordine e destinazioni moduli");
-            foreach (var button in cards.Children.OfType<Button>())
+            var navigabili = cards.Children.OfType<Button>().Where(b => b.Command is not null).ToArray();
+            var parametri = navigabili.Select(b => b.CommandParameter.ToString()).ToArray();
+            AssertTrue(parametri.SequenceEqual(new[] { "1", "2", "4", "3", "5" }), "Ordine e destinazioni moduli operativi");
+            var missioni = cards.Children.OfType<Button>().Single(b =>
+                DiscendentiCalendario<TextBlock>(b).Any(text => text.Text == "Gestione missioni"));
+            AssertTrue(missioni.Command is null, "Card missioni provvisoria senza navigazione a un'altra sezione");
+            foreach (var button in navigabili)
             {
                 button.Command.Execute(button.CommandParameter);
                 AssertEqual(int.Parse(button.CommandParameter.ToString()!), vm.SezioneAttivaIndex, "Navigazione modulo");
             }
+            var sidebar = (StackPanel)window.FindName("SidebarNavigation");
+            var missioniLaterale = sidebar.Children.OfType<Button>().Single(b =>
+                DiscendentiCalendario<TextBlock>(b).Any(text => text.Text == "Gestione missioni"));
+            var amministrazione = sidebar.Children.OfType<Button>().Single(b => b.CommandParameter?.ToString() == "6");
+            amministrazione.Command.Execute(amministrazione.CommandParameter);
+            AssertEqual(6, vm.SezioneAttivaIndex, "Amministrazione raggiungibile dal menu laterale");
+            AssertEqual(Visibility.Visible, missioniLaterale.Visibility, "Gestione missioni visibile nel menu dell'amministratore");
             vm.NavigateSectionCommand.Execute(0);
             window.UpdateLayout();
             var scadute = vm.DashboardVisiteScadutePersonale;
@@ -211,13 +222,18 @@ internal static partial class Program
             SalvaAnteprimaDashboard(home, 1, "dashboard-eventi.png");
 
             var baseVm = new MainWindowViewModel(new AccessSession(0, "Base", AccessRole.Base, false));
-            foreach (var index in new[] { 0, 1, 3, 4, 5, 6 })
+            foreach (var index in new[] { 0, 2, 3, 4, 6 })
             {
                 baseVm.NavigateSectionCommand.Execute(index);
-                AssertEqual(2, baseVm.SezioneAttivaIndex, "Accessi Base ancora limitati a Personale");
+                AssertEqual(1, baseVm.SezioneAttivaIndex, "Base resta nei servizi per le sezioni non consentite");
             }
+            baseVm.NavigateSectionCommand.Execute(5);
+            AssertEqual(5, baseVm.SezioneAttivaIndex, "Stampe disponibili al profilo Base");
             home.DataContext = baseVm;
-            AssertEqual(Visibility.Collapsed, cards.Children.OfType<Button>().Single(b => b.CommandParameter.ToString() == "6").Visibility, "Card Amministrazione nascosta al profilo Base");
+            AssertEqual(Visibility.Collapsed, missioni.Visibility, "Card Gestione missioni nascosta al profilo Base");
+            sidebar.DataContext = baseVm;
+            AssertEqual(Visibility.Collapsed, missioniLaterale.Visibility, "Gestione missioni nascosta nel menu del profilo Base");
+            AssertEqual(Visibility.Collapsed, amministrazione.Visibility, "Amministrazione nascosta nel menu del profilo Base");
         }
         finally { window.Close(); }
     });

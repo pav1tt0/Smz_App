@@ -111,6 +111,16 @@ public partial class MainWindow : Window
         Close();
     }
 
+    private void GestioneMissioni_Click(object sender, RoutedEventArgs e)
+    {
+        MessageBox.Show(
+            this,
+            "Ci stiamo lavorando",
+            "Gestione missioni",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
+    }
+
     private void ChangePasswordButton_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new PasswordChangeWindow(new Data.AccessService(), _session, required: false) { Owner = this };

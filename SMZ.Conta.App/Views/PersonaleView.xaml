@@ -414,6 +414,26 @@
                                         <Button Content="Elimina definitivamente"
                                                 Command="{Binding DeleteDefinitivoCommand}"
                                                 Style="{DynamicResource DangerButtonStyle}" />
+                                        <StackPanel Orientation="Horizontal" Margin="24,0,0,0">
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <MultiDataTrigger>
+                                                            <MultiDataTrigger.Conditions>
+                                                                <Condition Binding="{Binding IsAdministrator}" Value="True" />
+                                                                <Condition Binding="{Binding IsExistingPerson}" Value="True" />
+                                                            </MultiDataTrigger.Conditions>
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </MultiDataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
+                                            <Button Content="Correggi PerID"
+                                                    Command="{Binding CorrectPersonaleIdentityCommand}"
+                                                    Style="{DynamicResource SecondaryButtonStyle}"
+                                                    ToolTip="Solo admin: corregge PerID e nominativo con backup e conservazione dei collegamenti." />
+                                        </StackPanel>
                                     </WrapPanel>
                                 </infra:AdaptiveGrid>
 

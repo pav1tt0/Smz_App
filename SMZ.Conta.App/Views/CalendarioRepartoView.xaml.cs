@@ -24,7 +24,7 @@ public partial class CalendarioRepartoView : UserControl
         Unloaded += (_, _) => _timer.Stop();
     }
 
-    private bool AccessoConsentito => DataContext is MainWindowViewModel { IsAdministrator: true };
+    private bool AccessoConsentito => DataContext is MainWindowViewModel { CanManageOperations: true };
     private void Calendario_Loaded(object sender, RoutedEventArgs e) => Aggiorna();
     private void Calendario_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {

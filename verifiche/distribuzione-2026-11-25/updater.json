@@ -1,0 +1,30 @@
+{
+  "Checks": [
+    "Aggiornamento completo senza modificare DB, account, impostazioni o file personalizzati",
+    "Secondo aggiornamento conserva entrambe le copie di sicurezza",
+    "Backup include dati SQLite presenti soltanto nel WAL",
+    "Errore simulato: payload-verified",
+    "Errore simulato: backup-verified",
+    "Errore simulato: old-program-moved",
+    "Errore simulato: new-program-installed",
+    "Recupero interruzione: prima-spostamento",
+    "Recupero interruzione: dopo-spostamento",
+    "Recupero interruzione: dopo-installazione",
+    "Recupero interruzione: completato-con-marcatore",
+    "Recupero rifiuta una cartella diversa da quella installata dall\u0027aggiornamento",
+    "Database mancante non viene creato",
+    "Database corrotto rifiutato prima di sostituire il programma",
+    "Installazione di test rifiutata",
+    "Configurazione con database discordante rifiutata",
+    "Dati dentro il programma rifiutati senza sostituirli",
+    "Dati coincidenti con l\u0027area backup rifiutati senza ricorsione",
+    "Configurazione modificata durante la preparazione rilevata",
+    "Pacchetto rifiutato: file-alterato",
+    "Pacchetto rifiutato: percorso-esterno",
+    "Pacchetto rifiutato: database-incluso",
+    "Pacchetto rifiutato: file-mancante",
+    "Pacchetto rifiutato: versione-non-operativa",
+    "Blocco se SMZ \u00E8 aperto senza chiuderlo forzatamente"
+  ],
+  "Failures": []
+}

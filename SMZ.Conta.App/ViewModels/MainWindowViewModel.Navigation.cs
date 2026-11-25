@@ -34,10 +34,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 ? parsedValue
                 : -1;
         if (parsed < 0) return;
-        if (!IsAdministrator && parsed != PersonalSectionIndex)
+        if (!CanAccessSection(parsed))
         {
-            SezioneAttivaIndex = PersonalSectionIndex;
-            Stato = "Il profilo Base puo accedere esclusivamente alla sezione Personale.";
+            Stato = "Sezione non consentita al profilo corrente.";
             return;
         }
 

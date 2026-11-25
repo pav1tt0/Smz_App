@@ -11,6 +11,14 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        if (System.IO.File.Exists(System.IO.Path.Combine(AppContext.BaseDirectory, ".smz-aggiornamento-in-corso")))
+        {
+            MessageBox.Show("Aggiornamento di SMZ in corso o interrotto. Riapri Aggiorna-SMZ per completare il recupero prima di avviare il programma.",
+                "Aggiornamento SMZ", MessageBoxButton.OK, MessageBoxImage.Information);
+            Shutdown(2);
+            return;
+        }
+
         if (e.Args.FirstOrDefault() == OperationalDatabaseSetup.Command)
         {
             try { Shutdown(OperationalDatabaseSetup.RunCommand(e.Args)); }

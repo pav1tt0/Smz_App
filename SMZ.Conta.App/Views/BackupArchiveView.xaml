@@ -35,6 +35,10 @@
                                                Foreground="{DynamicResource AppTextBrush}"
                                                TextWrapping="Wrap" />
                                     <TextBlock Margin="0,6,0,0"
+                                               Text="{Binding BackupCartellaLocale, StringFormat=Cartella locale: {0}}"
+                                               Foreground="{DynamicResource AppMutedTextBrush}"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Margin="0,6,0,0"
                                                Text="{Binding BackupCartellaEsterna, StringFormat=Cartella esterna: {0}}"
                                                Foreground="{DynamicResource AppMutedTextBrush}"
                                                TextWrapping="Wrap" />
@@ -44,10 +48,14 @@
                                             Width="250">
                                     <Button Content="Crea backup locale"
                                             Command="{Binding CreateLocalBackupCommand}" />
+                                    <Button Content="Cambia cartella locale"
+                                            Margin="0,10,0,0"
+                                            Command="{Binding ConfigureLocalBackupDirectoryCommand}"
+                                            Style="{DynamicResource SecondaryButtonStyle}" />
                                     <Button Content="Crea backup esterno"
                                             Margin="0,10,0,0"
                                             Command="{Binding CreateExternalBackupCommand}" />
-                                    <Button Content="Configura cartella esterna"
+                                    <Button Content="Scegli dispositivo esterno"
                                             Margin="0,10,0,0"
                                             Command="{Binding ConfigureExternalBackupDirectoryCommand}"
                                             Style="{DynamicResource SecondaryButtonStyle}" />

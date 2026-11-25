@@ -1,0 +1,22 @@
+﻿{
+    "TestRoot":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\.codex-build\\collaudo-operativo-2943e0b14c3545ec98c7728b71a73c9e",
+    "ZipSHA256":  "35F70A12BB1B9D80FF95E67DBA192A4C81DF3AB2BA1230344FE603C71B31FD55",
+    "InstalledDirectory":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\.codex-build\\collaudo-operativo-2943e0b14c3545ec98c7728b71a73c9e\\PC con dati reali simulati\\Programs\\SMZ",
+    "Checks":  [
+                   "Nessun database distribuito",
+                   "Database gia presente prima dell\u0027installazione",
+                   "Percorsi con spazi",
+                   "Importazione DB",
+                   "Account e cataloghi conservati",
+                   "Sorgente intatta",
+                   "Backup prima dell\u0027avvio",
+                   "Collegamenti desktop e Start",
+                   "Reinstallazione non modifica DB",
+                   "Altro file non sovrascrive DB precedente",
+                   "Importazione smzbak con Export",
+                   "Database non valido rifiutato",
+                   "Pacchetto alterato rifiutato",
+                   "Database selezionato obbligatorio"
+               ],
+    "ZipPath":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-25-Reparto.zip"
+}

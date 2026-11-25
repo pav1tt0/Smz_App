@@ -98,6 +98,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly DispatcherTimer _clockTimer;
     private readonly List<string> _allSearchSuggestions;
     private readonly BackupSettings _backupSettings;
+    private readonly RelayCommand _configureLocalBackupDirectoryCommand;
     private PersonaleListItemViewModel? _selectedPersonale;
     private ScadenzaItemViewModel? _selectedScadenza;
     private PersonaleArchivioListItemViewModel? _selectedArchivio;
@@ -213,6 +214,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public MainWindowViewModel(AccessSession session)
     {
         InitializeAccessManagement(session);
+        CorrectPersonaleIdentityCommand = new RelayCommand(CorreggiIdentitaPersonale, () => IsAdministrator && IsExistingPerson);
+        InitializeMonthlyPrints();
         _backupSettings = _backupService.LoadSettings();
         _servizioScambioService = new ServizioScambioService(_repository);
         _servizioGiornalieroPrintService = new ServizioGiornalieroPrintService(_repository);
@@ -224,10 +227,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ClearFiltersCommand = new RelayCommand(PulisciFiltri);
         _enterAppCommand = new RelayCommand(EntraNellApp);
         _flaggaTuttiImmersioneCommand = new RelayCommand(FlaggaTuttiImmersione);
-        _createLocalBackupCommand = new RelayCommand(CreaBackupLocaleManuale);
-        _createExternalBackupCommand = new RelayCommand(CreaBackupEsternoManuale);
-        _configureExternalBackupDirectoryCommand = new RelayCommand(ConfiguraCartellaBackupEsterno);
-        _restoreBackupCommand = new RelayCommand(RipristinaDaBackup);
+        _createLocalBackupCommand = new RelayCommand(CreaBackupLocaleManuale, () => CanManageOperations);
+        _createExternalBackupCommand = new RelayCommand(CreaBackupEsternoManuale, () => CanManageOperations);
+        _configureExternalBackupDirectoryCommand = new RelayCommand(ConfiguraCartellaBackupEsterno, () => CanManageOperations);
+        _configureLocalBackupDirectoryCommand = new RelayCommand(ConfiguraCartellaBackupLocale, () => CanManageOperations);
+        _restoreBackupCommand = new RelayCommand(RipristinaDaBackup, () => CanManageOperations);
         _navigateSectionCommand = new RelayCommand(NavigaAllaSezione);
         _newServizioCommand = new RelayCommand(NuovoServizioGiornaliero);
         _saveServizioCommand = new RelayCommand(SalvaServizioGiornaliero);
@@ -238,11 +242,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _closeSchedaServizioCommand = new RelayCommand(ChiudiSchedaServizio);
         _duplicateServizioCommand = new RelayCommand(DuplicaServizioSelezionato, () => SelectedServizioSalvato is not null);
         _clearServiziSearchCommand = new RelayCommand(PulisciRicercaServizi);
-        _exportServizioPackageCommand = new RelayCommand(EsportaPacchettoServizioSelezionato, () => SelectedServizioSalvato is not null);
-        _importServizioPackageCommand = new RelayCommand(ImportaPacchettoServizio);
-        _deleteServizioCommand = new RelayCommand(EliminaServizioSelezionato, () => SelectedServizioSalvato is not null);
-        _addLocalitaOperativaCommand = new RelayCommand(AggiungiLocalitaOperativa);
-        _addUnitaNavaleCommand = new RelayCommand(AggiungiUnitaNavale);
+        _exportServizioPackageCommand = new RelayCommand(EsportaPacchettoServizioSelezionato, () => CanManageOperations && SelectedServizioSalvato is not null);
+        _importServizioPackageCommand = new RelayCommand(ImportaPacchettoServizio, () => CanManageOperations);
+        _deleteServizioCommand = new RelayCommand(EliminaServizioSelezionato, () => CanManageOperations && SelectedServizioSalvato is not null);
+        _addLocalitaOperativaCommand = new RelayCommand(AggiungiLocalitaOperativa, () => IsAdministrator);
+        _addUnitaNavaleCommand = new RelayCommand(AggiungiUnitaNavale, () => IsAdministrator);
         _addSupportoOccasionaleCommand = new RelayCommand(AggiungiSupportoOccasionale);
         _removeSupportoOccasionaleCommand = new RelayCommand(RimuoviSupportoOccasionale, () => SelectedSupportoOccasionale is not null);
         _addOperatoreSubEsternoCommand = new RelayCommand(AggiungiOperatoreSubEsterno);
@@ -254,14 +258,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
             NuovoPersonale();
             SezioneAttivaIndex = PersonalSectionIndex;
             IsSchedaPersonaleVisibile = true;
-        });
-        SaveCommand = new RelayCommand(SalvaPersonale);
-        _deleteCommand = new RelayCommand(DisattivaPersonaleDaOggi, () => IsAdministrator && PerId > 0);
-        _deleteDefinitivoCommand = new RelayCommand(EliminaPersonaleDefinitivamente, () => IsAdministrator && PerId > 0);
+        }, () => CanManageOperations);
+        SaveCommand = new RelayCommand(SalvaPersonale, () => CanManageOperations);
+        _deleteCommand = new RelayCommand(DisattivaPersonaleDaOggi, () => CanManageOperations && PerId > 0);
+        _deleteDefinitivoCommand = new RelayCommand(EliminaPersonaleDefinitivamente, () => CanManageOperations && PerId > 0);
         _openSelectedPersonaleCommand = new RelayCommand(ApriSchedaSelezionata);
         _closeSchedaPersonaleCommand = new RelayCommand(() => IsSchedaPersonaleVisibile = false);
-        _restoreArchivioCommand = new RelayCommand(RipristinaArchivioDaParametro, () => IsAdministrator && SelectedArchivio is not null);
-        _deleteArchivioDefinitivoCommand = new RelayCommand(EliminaArchivioDefinitivamenteDaParametro, () => IsAdministrator && SelectedArchivio is not null);
+        _restoreArchivioCommand = new RelayCommand(RipristinaArchivioDaParametro, () => CanManageOperations && SelectedArchivio is not null);
+        _deleteArchivioDefinitivoCommand = new RelayCommand(EliminaArchivioDefinitivamenteDaParametro, () => CanManageOperations && SelectedArchivio is not null);
         SaveAbilitazioneCommand = new RelayCommand(SalvaAbilitazioneInEditor);
         ClearAbilitazioneEditorCommand = new RelayCommand(PulisciEditorAbilitazione);
         RemoveAbilitazioneCommand = new RelayCommand(RimuoviAbilitazioneRiga);
@@ -273,22 +277,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _clearAttagliamentoEditorCommand = new RelayCommand(PulisciEditorAttagliamento);
         _removeAttagliamentoCommand = new RelayCommand(RimuoviAttagliamentoRiga);
         _reloadServizioPersonaleCommand = new RelayCommand(() => InizializzaBozzaServizio(preserveSelections: true));
-        _reloadContabilitaCommand = new RelayCommand(CaricaContabilitaMensile);
-        _reloadRegistroImmersioniCommand = new RelayCommand(CaricaRegistroImmersioniMensile);
-        _reloadReportPersonaleCommand = new RelayCommand(CaricaReportPersonaleMensile);
-        _printRegistroImmersioniMensileCommand = new RelayCommand(() => StampaRegistroImmersioniMensile(RegistroImmersioniMensilePrintLayout.Normale));
-        _printRegistroImmersioniMensileCompattoCommand = new RelayCommand(() => StampaRegistroImmersioniMensile(RegistroImmersioniMensilePrintLayout.Compatto));
-        _printContabilitaMensileCommand = new RelayCommand(StampaContabilitaMensile);
-        _saveElaborazioneMensileCommand = new RelayCommand(SalvaElaborazioneMensile);
-        _exportContabilitaCsvCommand = new RelayCommand(EsportaContabilitaCsv);
-        _exportContabilitaExcelCommand = new RelayCommand(EsportaContabilitaExcel);
-        _exportAssistenzaSmzDocxCommand = new RelayCommand(EsportaAssistenzaSmzDocx);
-        _exportIndennitaFuoriSedeDocxCommand = new RelayCommand(EsportaIndennitaFuoriSedeDocx);
+        _reloadContabilitaCommand = new RelayCommand(CaricaContabilitaMensile, () => CanManageOperations);
+        _reloadRegistroImmersioniCommand = new RelayCommand(CaricaRegistroImmersioniMensile, () => CanManageOperations);
+        _reloadReportPersonaleCommand = new RelayCommand(CaricaReportPersonaleMensile, () => CanManageOperations);
+        _printRegistroImmersioniMensileCommand = new RelayCommand(() => StampaRegistroImmersioniMensile(RegistroImmersioniMensilePrintLayout.Normale), () => CanManageOperations);
+        _printRegistroImmersioniMensileCompattoCommand = new RelayCommand(() => StampaRegistroImmersioniMensile(RegistroImmersioniMensilePrintLayout.Compatto), () => CanManageOperations);
+        _printContabilitaMensileCommand = new RelayCommand(StampaContabilitaMensile, () => CanManageOperations);
+        _saveElaborazioneMensileCommand = new RelayCommand(SalvaElaborazioneMensile, () => CanManageOperations);
+        _exportContabilitaCsvCommand = new RelayCommand(EsportaContabilitaCsv, () => CanManageOperations);
+        _exportContabilitaExcelCommand = new RelayCommand(EsportaContabilitaExcel, () => CanManageOperations);
+        _exportAssistenzaSmzDocxCommand = new RelayCommand(EsportaAssistenzaSmzDocx, () => CanManageOperations);
+        _exportIndennitaFuoriSedeDocxCommand = new RelayCommand(EsportaIndennitaFuoriSedeDocx, () => CanManageOperations);
         _clearContabilitaSmzFiltersCommand = new RelayCommand(PulisciFiltriContabilitaSmz);
         _clearReportPersonaleFiltersCommand = new RelayCommand(PulisciFiltriReportPersonale);
-        _saveLocalitaOperativeCommand = new RelayCommand(SalvaLocalitaOperative);
-        _saveUnitaNavaliCommand = new RelayCommand(SalvaUnitaNavali);
-        _saveTariffeContabiliCommand = new RelayCommand(SalvaTariffeContabili);
+        _saveLocalitaOperativeCommand = new RelayCommand(SalvaLocalitaOperative, () => IsAdministrator);
+        _saveUnitaNavaliCommand = new RelayCommand(SalvaUnitaNavali, () => IsAdministrator);
+        _saveTariffeContabiliCommand = new RelayCommand(SalvaTariffeContabili, () => IsAdministrator);
         _clockTimer = new DispatcherTimer
         {
             Interval = TimeSpan.FromSeconds(30),
@@ -395,7 +399,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         NuovoPersonale();
         AggiornaStatoBackup();
         EseguiBackupLocaleAutomaticoAvvio();
-        SezioneAttivaIndex = IsAdministrator ? HomeSectionIndex : PersonalSectionIndex;
+        SezioneAttivaIndex = CanManageOperations ? HomeSectionIndex : ServicesSectionIndex;
         IsWelcomeVisible = false;
     }
 
@@ -515,6 +519,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     public RelayCommand CreateExternalBackupCommand => _createExternalBackupCommand;
 
     public RelayCommand ConfigureExternalBackupDirectoryCommand => _configureExternalBackupDirectoryCommand;
+    public RelayCommand ConfigureLocalBackupDirectoryCommand => _configureLocalBackupDirectoryCommand;
 
     public RelayCommand RestoreBackupCommand => _restoreBackupCommand;
 
@@ -529,10 +534,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         get => _sezioneAttivaIndex;
         set
         {
-            if (!IsAdministrator && value != PersonalSectionIndex)
-            {
-                value = PersonalSectionIndex;
-            }
+            if (!CanAccessSection(value)) return;
 
             if (SetProperty(ref _sezioneAttivaIndex, value))
             {
@@ -1434,8 +1436,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             ? "Non configurata"
             : _backupSettings.ExternalBackupDirectory;
 
+    public string BackupCartellaLocale => _backupService.LocalBackupDirectory;
+
     public string BackupDescrizione =>
-        "Il backup locale protegge dalle modifiche accidentali. Configura una cartella esterna su USB, disco esterno o cartella sincronizzata: dopo ogni salvataggio importante il programma crea automaticamente anche un backup esterno, utile per guasto o cambio PC.";
+        "Puoi scegliere la cartella dei backup locali e il dispositivo per quelli esterni. Dopo ogni salvataggio importante SMZ crea le copie nelle destinazioni configurate.";
 
     public bool IsExistingServizio => _servizioGiornalieroId > 0;
 
@@ -1791,6 +1795,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             if (SetProperty(ref _perId, value))
             {
                 OnPropertyChanged(nameof(IsExistingPerson));
+                CorrectPersonaleIdentityCommand.RaiseCanExecuteChanged();
                 _deleteCommand.RaiseCanExecuteChanged();
                 _deleteDefinitivoCommand.RaiseCanExecuteChanged();
             }

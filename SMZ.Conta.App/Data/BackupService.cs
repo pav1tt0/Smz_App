@@ -53,10 +53,25 @@ public sealed class BackupService
     {
         Directory.CreateDirectory(DatabasePaths.AppDataDirectory);
         var json = JsonSerializer.Serialize(settings, JsonOptions);
-        File.WriteAllText(DatabasePaths.BackupSettingsPath, json);
+        var temporary = DatabasePaths.BackupSettingsPath + $".{Guid.NewGuid():N}.tmp";
+        try
+        {
+            File.WriteAllText(temporary, json);
+            File.Move(temporary, DatabasePaths.BackupSettingsPath, overwrite: true);
+        }
+        finally { TryDeleteFile(temporary); }
     }
 
-    public BackupInfo? GetLatestLocalBackup() => GetLatestBackup(DatabasePaths.LocalBackupDirectory);
+    public string LocalBackupDirectory
+    {
+        get
+        {
+            var configured = LoadSettings().LocalBackupDirectory;
+            return string.IsNullOrWhiteSpace(configured) ? DatabasePaths.LocalBackupDirectory : Path.GetFullPath(configured);
+        }
+    }
+
+    public BackupInfo? GetLatestLocalBackup() => GetLatestBackup(LocalBackupDirectory);
 
     public BackupInfo? GetLatestExternalBackup(string? externalDirectory) => GetLatestBackup(externalDirectory);
 
@@ -67,10 +82,44 @@ public sealed class BackupService
     }
 
     public BackupResult CreateLocalBackup(string reason) =>
-        CreateBackup(DatabasePaths.LocalBackupDirectory, BackupScope.Local, reason, LocalBackupRetentionCount);
+        CreateBackup(LocalBackupDirectory, BackupScope.Local, reason, LocalBackupRetentionCount);
 
     public BackupResult CreateExternalBackup(string externalDirectory, string reason) =>
         CreateBackup(externalDirectory, BackupScope.External, reason, ExternalBackupRetentionCount);
+
+    public BackupResult ConfigureLocalBackupDirectory(string directory) => ConfigureBackupDirectory(directory, BackupScope.Local);
+
+    public BackupResult ConfigureExternalBackupDirectory(string directory) => ConfigureBackupDirectory(directory, BackupScope.External);
+
+    private BackupResult ConfigureBackupDirectory(string directory, BackupScope scope)
+    {
+        ValidateBackupDirectory(directory);
+        directory = Path.GetFullPath(directory);
+        var settings = LoadSettings();
+        var other = scope == BackupScope.Local ? settings.ExternalBackupDirectory : LocalBackupDirectory;
+        if (!string.IsNullOrWhiteSpace(other)
+            && Path.TrimEndingDirectorySeparator(directory).Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(other)), StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Scegli cartelle diverse per il backup locale e quello esterno.");
+
+        var result = CreateBackup(directory, scope, scope == BackupScope.Local ? "configure-local" : "configure-external",
+            scope == BackupScope.Local ? LocalBackupRetentionCount : ExternalBackupRetentionCount);
+        if (scope == BackupScope.Local) settings.LocalBackupDirectory = directory;
+        else settings.ExternalBackupDirectory = directory;
+        // Store the new destination only after a complete first backup has succeeded.
+        SaveSettings(settings);
+        return result;
+    }
+
+    private static void ValidateBackupDirectory(string directory)
+    {
+        if (string.IsNullOrWhiteSpace(directory) || !Path.IsPathFullyQualified(directory))
+            throw new InvalidOperationException("Scegli un percorso completo per la cartella di backup.");
+        var path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
+        var export = Path.TrimEndingDirectorySeparator(Path.GetFullPath(DatabasePaths.ExportDirectory));
+        if (path.Equals(export, StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith(export + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Scegli una cartella di backup esterna alla cartella Export di SMZ.");
+    }
 
     public RestoreResult RestoreBackup(string backupFilePath)
     {
@@ -557,6 +606,8 @@ public sealed class BackupService
             throw new InvalidOperationException("Cartella di backup non configurata.");
         }
 
+        ValidateBackupDirectory(targetDirectory);
+
         Directory.CreateDirectory(targetDirectory);
 
         var timestamp = DateTime.Now;
@@ -757,6 +808,8 @@ public sealed class BackupService
 
 public sealed class BackupSettings
 {
+    public string LocalBackupDirectory { get; set; } = string.Empty;
+
     public string ExternalBackupDirectory { get; set; } = string.Empty;
 }
 

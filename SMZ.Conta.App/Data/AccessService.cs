@@ -175,7 +175,7 @@ public sealed class AccessService
 
         using var connection = OpenConnection();
         var target = GetUserState(connection, targetPerId);
-        if (role == AccessRole.Base && target.Role == AccessRole.Administrator && target.IsActive
+        if (role != AccessRole.Administrator && target.Role == AccessRole.Administrator && target.IsActive
             && CountActiveAdministrators(connection) <= 1)
         {
             throw new InvalidOperationException("Non e possibile declassare l'ultimo amministratore attivo.");

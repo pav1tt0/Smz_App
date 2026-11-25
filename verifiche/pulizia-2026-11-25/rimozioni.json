@@ -1,0 +1,324 @@
+﻿{
+    "Status":  "Completata",
+    "RemovedBytes":  11854380497,
+    "Targets":  [
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\.codex-build",
+                        "Files":  2181,
+                        "Bytes":  8294205122,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\artifacts",
+                        "Files":  700,
+                        "Bytes":  246714711,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\Dati\\Backups",
+                        "Files":  3,
+                        "Bytes":  707240,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\SMZ.Conta.App\\bin",
+                        "Files":  530,
+                        "Bytes":  256915411,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\SMZ.Conta.App\\obj",
+                        "Files":  873,
+                        "Bytes":  27399906,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\SMZ.Conta.Tests\\bin",
+                        "Files":  72,
+                        "Bytes":  75622742,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\SMZ.Conta.Tests\\obj",
+                        "Files":  41,
+                        "Bytes":  1274665,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\scripts\\SMZ.Updater\\bin",
+                        "Files":  499,
+                        "Bytes":  282908562,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\scripts\\SMZ.Updater\\obj",
+                        "Files":  42,
+                        "Bytes":  79388947,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\scripts\\SMZ.Updater.Tests\\bin",
+                        "Files":  32,
+                        "Bytes":  34623131,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\scripts\\SMZ.Updater.Tests\\obj",
+                        "Files":  22,
+                        "Bytes":  301411,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\scripts\\SMZ.DeploymentCheck\\bin",
+                        "Files":  36,
+                        "Bytes":  37545264,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\scripts\\SMZ.DeploymentCheck\\obj",
+                        "Files":  22,
+                        "Bytes":  236451,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\scripts\\SMZ.TestPackage\\bin",
+                        "Files":  36,
+                        "Bytes":  41679956,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\scripts\\SMZ.TestPackage\\obj",
+                        "Files":  22,
+                        "Bytes":  230844,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\scripts\\SMZ.PrintPreview\\bin",
+                        "Files":  72,
+                        "Bytes":  83650368,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\scripts\\SMZ.PrintPreview\\obj",
+                        "Files":  41,
+                        "Bytes":  755830,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\Backup-Anagrafica-Collega",
+                        "Files":  3,
+                        "Bytes":  413089,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-10",
+                        "Files":  8,
+                        "Bytes":  170913211,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-10-Aggiornato",
+                        "Files":  8,
+                        "Bytes":  170949399,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-16",
+                        "Files":  8,
+                        "Bytes":  166579724,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-16-Dashboard",
+                        "Files":  8,
+                        "Bytes":  166604873,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-18-Missioni",
+                        "Files":  8,
+                        "Bytes":  166604872,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-25",
+                        "Files":  8,
+                        "Bytes":  166704228,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-25-Reparto",
+                        "Files":  8,
+                        "Bytes":  166704236,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Responsive-2026-11-10-win-x64",
+                        "Files":  8,
+                        "Bytes":  170900275,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Test-MarioRossi-12345-2026-10-13",
+                        "Files":  9,
+                        "Bytes":  171164556,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\_backup-helper",
+                        "Files":  2,
+                        "Bytes":  4247,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Aggiornamento-win-x64-2026-11-18.exe",
+                        "Files":  1,
+                        "Bytes":  232875089,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Aggiornamento-win-x64-2026-11-18.exe.collaudo.json",
+                        "Files":  1,
+                        "Bytes":  1000,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Aggiornamento-win-x64-2026-11-18.exe.json",
+                        "Files":  1,
+                        "Bytes":  631,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Aggiornamento-win-x64-2026-11-18.exe.LEGGIMI.txt",
+                        "Files":  1,
+                        "Bytes":  3332,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Aggiornamento-win-x64-2026-11-18.exe.sha256.txt",
+                        "Files":  1,
+                        "Bytes":  108,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Collega-Anagrafica-Precompilata-2026-07-16.zip",
+                        "Files":  1,
+                        "Bytes":  72607106,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-10-Aggiornato.zip",
+                        "Files":  1,
+                        "Bytes":  72725194,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-10-Aggiornato.zip.sha256.txt",
+                        "Files":  1,
+                        "Bytes":  130,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-10.zip",
+                        "Files":  1,
+                        "Bytes":  72708561,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-10.zip.sha256.txt",
+                        "Files":  1,
+                        "Bytes":  119,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-16-Dashboard.zip",
+                        "Files":  1,
+                        "Bytes":  68715232,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-16-Dashboard.zip.sha256.txt",
+                        "Files":  1,
+                        "Bytes":  129,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-16.zip",
+                        "Files":  1,
+                        "Bytes":  68698671,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-16.zip.sha256.txt",
+                        "Files":  1,
+                        "Bytes":  119,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-18-Missioni.zip",
+                        "Files":  1,
+                        "Bytes":  68716296,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-18-Missioni.zip.sha256.txt",
+                        "Files":  1,
+                        "Bytes":  128,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-25.zip",
+                        "Files":  1,
+                        "Bytes":  68763000,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-25.zip.sha256.txt",
+                        "Files":  1,
+                        "Bytes":  119,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Manuale-Utente-2026-11-18.pdf",
+                        "Files":  1,
+                        "Bytes":  1459911,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Manuale-Utente-2026-11-18.pdf.sha256.txt",
+                        "Files":  1,
+                        "Bytes":  101,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Responsive-2026-11-10-win-x64.zip",
+                        "Files":  1,
+                        "Bytes":  72701247,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Responsive-2026-11-10-win-x64.zip.sha256.txt",
+                        "Files":  1,
+                        "Bytes":  105,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Test-MarioRossi-12345-2026-10-13.zip.sha256.txt",
+                        "Files":  1,
+                        "Bytes":  108,
+                        "Removed":  true
+                    },
+                    {
+                        "Path":  "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Test.zip",
+                        "Files":  1,
+                        "Bytes":  72700790,
+                        "Removed":  true
+                    }
+                ],
+    "RemovedFiles":  5326,
+    "Protected":  {
+                      "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Installazione-Dati-Reali-win-x64-2026-11-25-Reparto.zip":  "35F70A12BB1B9D80FF95E67DBA192A4C81DF3AB2BA1230344FE603C71B31FD55",
+                      "C:\\Users\\LENOVO\\Desktop\\SMZ\\dist\\SMZ-Aggiornamento-win-x64-2026-11-25.exe":  "463269EFD80D5C56723C202C8C61B5C97E903C519EBDAEC06C557E4A9E89E836",
+                      "C:\\Users\\LENOVO\\Desktop\\SMZ\\Dati\\smz-conta.db":  "8560206836D884F8CCD9BD8EB26DAB07698B836A9B9103A13D824ACC424544BE"
+                  }
+}

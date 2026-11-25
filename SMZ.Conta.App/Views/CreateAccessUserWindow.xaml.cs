@@ -27,7 +27,12 @@ public partial class CreateAccessUserWindow : Window
             if (PasswordInput.Password != ConfirmationInput.Password)
                 throw new InvalidOperationException("Le due password non coincidono.");
             var roleTag = (RoleInput.SelectedItem as ComboBoxItem)?.Tag?.ToString();
-            var role = roleTag == "Administrator" ? AccessRole.Administrator : AccessRole.Base;
+            var role = roleTag switch
+            {
+                "Administrator" => AccessRole.Administrator,
+                "Advanced" => AccessRole.Advanced,
+                _ => AccessRole.Base,
+            };
             _accessService.CreateUser(_administratorPerId, perId, role, PasswordInput.Password);
             DialogResult = true;
         }

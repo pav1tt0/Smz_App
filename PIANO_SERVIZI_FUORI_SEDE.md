@@ -2,6 +2,8 @@
 
 Documento di lavoro aggiornato all'11 settembre 2026.
 
+> Sviluppo del progetto al 18 novembre 2026: [Progetto dettagliato SMZ Fuori sede](PROGETTO_SMZ_FUORI_SEDE_2026-11-18.md). Confermati un solo PC per il team e raccolta dei dati da valorizzare al rientro, senza importi in euro sul campo. Le altre scelte del nuovo documento sono proposte da rivedere prima dell'eventuale codice; il presente piano resta il riferimento storico.
+
 ## Obiettivo
 
 Consentire agli operatori SMZ di compilare uno o più ordini di servizio durante una trasferta, anche senza collegamento alla rete e senza portare con sé il database principale.

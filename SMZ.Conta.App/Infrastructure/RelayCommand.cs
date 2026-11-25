@@ -26,6 +26,7 @@ public sealed class RelayCommand : ICommand
 
     public void Execute(object? parameter)
     {
+        if (!CanExecute(parameter)) return;
         if (_executeWithParameter is not null)
         {
             _executeWithParameter(parameter);

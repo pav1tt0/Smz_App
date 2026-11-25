@@ -29,4 +29,8 @@
     <Resource Include="Assets\**\*.*" Exclude="Assets\suono_imm.wav" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Printing\Templates\*.docx" LogicalName="SMZ.PrintTemplates.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,66 @@
+SMZ - AGGIORNAMENTO AUTOMATICO DEL PROGRAMMA
+
+Questo eseguibile aggiorna una copia operativa di SMZ gia installata su Windows
+a 64 bit. Non contiene database, persone di esempio o servizi fittizi.
+Non occorre installare separatamente .NET sul PC destinatario.
+
+COME USARLO
+1. Salva il lavoro e chiudi SMZ.
+2. Copia l'eseguibile di aggiornamento sul Desktop o in Download del PC da aggiornare.
+3. Aprilo con doppio clic: riconosce l'installazione e procede automaticamente.
+4. Attendi "Aggiornamento completato", poi premi "Avvia SMZ".
+
+Se SMZ e ancora aperto, il programma chiede di chiuderlo e premere Riprova.
+Non chiude forzatamente il gestionale e non scarta il lavoro non salvato.
+Se non trova l'installazione standard, chiede di selezionare SMZ.App.exe nella
+cartella in cui e installato. Non scegliere un eseguibile dentro bin\Debug.
+
+COSA VIENE CONSERVATO
+- Database gia configurato, servizi, anagrafiche, visite e contabilita salvata.
+- Account, password, cataloghi e tariffe presenti nel database.
+- Export, impostazioni dei backup e preferenze grafiche.
+- File installazione.json e collegamenti esistenti al Desktop e al menu Start.
+- Backup precedenti: non vengono eliminati.
+
+PRIMA DI SOSTITUIRE IL PROGRAMMA
+L'aggiornamento verifica i propri file e crea una copia consistente del database,
+inclusi i dati confermati ancora presenti nel WAL di SQLite. Controlla integrita,
+relazioni e struttura della copia. Salva gli export e copia le altre impostazioni.
+Se la copia o una verifica non riescono, non sostituisce il programma.
+
+DOVE TROVARE LE COPIE
+Nell'installazione standard, le copie sono sotto:
+%LOCALAPPDATA%\Programs\SMZ-Aggiornamenti\<data-e-identificativo>\
+Per un'installazione in un'altra cartella, sono nella cartella sorella
+<nome-cartella-programma>-Aggiornamenti.
+
+Ogni aggiornamento conserva:
+- prima-aggiornamento.smzbak: database ed export, ripristinabili da SMZ;
+- smz-conta.db: ulteriore copia verificata del database;
+- Dati-e-impostazioni: export e altre impostazioni, esclusi i backup storici;
+- installazione.json: configurazione precedente;
+- Programma-precedente: vecchio programma completo;
+- esito-aggiornamento.json e stato.json: esito e informazioni per il recupero.
+
+SE VIENE INTERROTTO
+Riapri lo stesso aggiornamento. Se necessario, il programma recupera la precedente
+installazione prima di riprovare. La nuova versione di SMZ blocca il proprio avvio
+finche l'operazione non e completata. Non cancellare manualmente le cartelle di
+sicurezza o il file .smz-aggiornamento-in-corso per aggirare questo controllo.
+Se il recupero non riesce, conserva le copie e chiedi assistenza.
+Non avviare il vecchio programma direttamente dalla cartella di sicurezza.
+
+IMPORTANTE
+Questo aggiorna il PROGRAMMA e conserva i dati gia presenti su quel PC.
+L'aggiornatore non sostituisce, sposta o azzera il database in uso. Al primo
+avvio la nuova versione puo adeguarne la struttura alle funzioni aggiornate
+(per esempio i tre livelli utente), mantenendo dati, account e password.
+La copia di sicurezza precedente al primo avvio rimane disponibile.
+Per portare su un altro PC i dati aggiornati del lavoro, trasferisci separatamente
+un backup .smzbak e usa Backup e archivio > Ripristina da backup.
+Le copie sullo stesso disco non sostituiscono il backup esterno abituale.
+I file di backup contengono dati personali: conservarli sul supporto previsto.
+
+L'eseguibile non e firmato con un certificato Authenticode. Windows puo mostrare
+un avviso sul produttore. Il file SHA256 a fianco permette di confrontare l'impronta
+della copia trasferita con quella della consegna; non e una firma del produttore.

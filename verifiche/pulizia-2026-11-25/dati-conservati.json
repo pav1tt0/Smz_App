@@ -1,0 +1,130 @@
+{
+  "CategorieContabiliOre": {
+    "rows": 4,
+    "sha256": "3d4bdd448b80b4ba54290bd0b125a801bc159e1f1c4342382010a203768cc1fd"
+  },
+  "CategorieRegistro": {
+    "rows": 5,
+    "sha256": "43f1b9d5686c3213d2aa5f70945f68c47f592a16844ad0d3686af11abd7d0a18"
+  },
+  "ElaborazioneMensileRighe": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "ElaborazioniMensili": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "EventiCalendario": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "FasceProfondita": {
+    "rows": 5,
+    "sha256": "8d32df851567bb2a15b9de2043009d75956590807b3b62eefa2861ff9022852f"
+  },
+  "GruppiOperativi": {
+    "rows": 4,
+    "sha256": "547f88ced8327fbf2b7a0438fe6b43b0e591d8b17f1f087a812a219d3b123b1f"
+  },
+  "LocalitaOperative": {
+    "rows": 33,
+    "sha256": "229e967514b5daca75cf76ba12011512dc059d573181d939ba14b017a129dda6"
+  },
+  "Personale": {
+    "rows": 21,
+    "sha256": "456ffbd629e85bff10dfe0ea987b76c04a5cb128e3a31f92d9609bf1c70c3771"
+  },
+  "PersonaleAbilitazioni": {
+    "rows": 173,
+    "sha256": "ff68492b623edeb3619784be185cb467ff7fca192516b3cb2a857eb75474aff0"
+  },
+  "PersonaleAbilitazioniArchivio": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "PersonaleArchivio": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "PersonaleAttagliamento": {
+    "rows": 147,
+    "sha256": "81977633338bf82adb01324e14df3f82b24d6afdf015152b7496ca8bfc960161"
+  },
+  "PersonaleAttagliamentoArchivio": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "RegoleContabiliImmersione": {
+    "rows": 34,
+    "sha256": "5c220fdd2084d33574ce36d1fdbc32f317ac60f19851b35ccda57edea43b238c"
+  },
+  "RuoliOperativi": {
+    "rows": 7,
+    "sha256": "f16bf9f5b123fd43711455443fa94732f7b0694f402cd22ab7cb4027bf7b8b58"
+  },
+  "ScopiImmersione": {
+    "rows": 25,
+    "sha256": "a1424213d0c2ad13f21ffa1bdf9f165c2a16f41a180f8fc510fdb88ddf545f90"
+  },
+  "ServiziGiornalieri": {
+    "rows": 18,
+    "sha256": "53b54bf3161306390f375340a4ed81c1fa49a11f5d16443a211f581593df3949"
+  },
+  "ServizioImmersioni": {
+    "rows": 34,
+    "sha256": "b200c1f5936c28c9880362ee10311d333e8205e96f9b647994d2db19fba34405"
+  },
+  "ServizioOperatoriSubEsterni": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "ServizioOperatoriSubEsterniImmersioni": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "ServizioPartecipanti": {
+    "rows": 166,
+    "sha256": "ebe9285f2fbebd679832dcafa5d1d92cb92fe83a0aeb3a4ffece587d1b8191a2"
+  },
+  "ServizioPartecipantiImmersioni": {
+    "rows": 163,
+    "sha256": "8235a8f70baeededf412061af3e510a6b75f158a8718e7507af6b4f8d57d486b"
+  },
+  "ServizioSupportiOccasionali": {
+    "rows": 4,
+    "sha256": "ca94f74a615f96d75152019ae80238cd84de4f4d73c2e52a00799f6e19e5e0c2"
+  },
+  "ServizioUnitaNavaliAggiuntive": {
+    "rows": 1,
+    "sha256": "16a133f78df85b55bc78aca35cc9e640cd0cc0ebdd6a97c11c83b1c4b18ea47f"
+  },
+  "TipiAbilitazione": {
+    "rows": 25,
+    "sha256": "ea38bfec39919290cf24418258ef858bebf0961a4b5f0838e9d62850a72bf831"
+  },
+  "TipologieImmersioneOperative": {
+    "rows": 4,
+    "sha256": "c1e7fd6350c7110e5c64c633f541a48b2a652e00a1f8115b12d8da1936ec3470"
+  },
+  "UnitaNavali": {
+    "rows": 12,
+    "sha256": "a92eafb0573684d5f63236d897836f37a8c8267c25b9a81ff520ca58e626985a"
+  },
+  "UtentiAccesso": {
+    "rows": 1,
+    "sha256": "1cae4fdc1aeb83ec86f876af7fa6bb78de1e383b6562fa98118eff478ff64dd2"
+  },
+  "VisiteMediche": {
+    "rows": 60,
+    "sha256": "feeb31318f31ac04acb8324b3fea6c3b8416dd35cb18da13f5ba0ab7ef3a38f1"
+  },
+  "VisiteMedicheArchivio": {
+    "rows": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "sqlite_sequence": {
+    "rows": 9,
+    "sha256": "2fc701676551715cafbefb993405f51bcb3955f85cbc478222811e5493ab7670"
+  }
+}

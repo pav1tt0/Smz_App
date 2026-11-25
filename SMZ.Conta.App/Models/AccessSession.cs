@@ -7,6 +7,7 @@ public sealed record AccessSession(
     bool MustChangePassword)
 {
     public bool IsAdministrator => Role == AccessRole.Administrator;
+    public bool CanManageOperations => Role is AccessRole.Advanced or AccessRole.Administrator;
 
     public string RoleDisplayName => Role.ToDisplayName();
 

@@ -1,0 +1,11 @@
+{
+  "nome": "Cecilia",
+  "cognome": "Turturiello",
+  "perid_precedente": 11111,
+  "perid_corretto": 234473,
+  "servizi_conservati": 3,
+  "righe_attagliamento_conservate": 7,
+  "verifica_su_copia": true,
+  "altri_dati_invariati": true,
+  "backup": "C:\\Users\\LENOVO\\Desktop\\SMZ\\artifacts\\correzione-turturiello-2026-11-25\\prima-correzione.db"
+}

@@ -16,6 +16,7 @@ public static partial class DatabaseInitializer
         using var transaction = connection.BeginTransaction();
 
         CreateSchema(connection, transaction);
+        MigraRuoliAccesso(connection, transaction);
         MigraCatalogoAbilitazioni(connection, transaction);
         SeedTipiAbilitazione(connection, transaction);
         EnsureColumnMigrations(connection, transaction);
@@ -548,7 +549,7 @@ public static partial class DatabaseInitializer
                 PasswordHash TEXT NOT NULL,
                 PasswordSalt TEXT NOT NULL,
                 Iterazioni INTEGER NOT NULL,
-                Ruolo TEXT NOT NULL CHECK (Ruolo IN ('Base', 'Amministratore')),
+                Ruolo TEXT NOT NULL CHECK (Ruolo IN ('Base', 'Avanzato', 'Amministratore')),
                 Attivo INTEGER NOT NULL DEFAULT 1,
                 CambioPasswordRichiesto INTEGER NOT NULL DEFAULT 1,
                 UltimoAccesso TEXT NULL,

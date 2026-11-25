@@ -148,8 +148,8 @@
                         </StackPanel>
                     </Grid>
                 </Button>
-                <Button Command="{Binding NavigateSectionCommand}" CommandParameter="6"
-                            Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVisibilityConverter}}"
+                <Button Click="GestioneMissioni_Click"
+                            Visibility="{Binding CanManageOperations, Converter={StaticResource BoolToVisibilityConverter}}"
                         Style="{DynamicResource HomeModuleButtonStyle}" Margin="6">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -159,13 +159,20 @@
                         <Border Width="60" Height="60" Background="#E8F1FA" CornerRadius="10"
                                 HorizontalAlignment="Left" VerticalAlignment="Center">
                             <Viewbox Width="36" Height="36" Stretch="Uniform">
-                                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="36" Foreground="{DynamicResource AppBlueBrush}"/>
+                                <Canvas Width="44" Height="44">
+                                    <Rectangle Canvas.Left="14" Canvas.Top="6" Width="16" Height="10"
+                                               Stroke="#0E5AA7" StrokeThickness="4" RadiusX="2" RadiusY="2"/>
+                                    <Rectangle Canvas.Left="4" Canvas.Top="14" Width="36" Height="26"
+                                               Fill="#0E5AA7" RadiusX="3" RadiusY="3"/>
+                                    <Rectangle Canvas.Left="12" Canvas.Top="14" Width="4" Height="26" Fill="#FFFFFF"/>
+                                    <Rectangle Canvas.Left="28" Canvas.Top="14" Width="4" Height="26" Fill="#FFFFFF"/>
+                                </Canvas>
                             </Viewbox>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="Amministrazione" FontSize="18" FontWeight="SemiBold"
+                            <TextBlock Text="Gestione missioni" FontSize="18" FontWeight="SemiBold"
                                        Foreground="{DynamicResource AppTextBrush}" TextWrapping="Wrap"/>
-                            <TextBlock Text="Impostazioni e cataloghi" FontSize="14" Margin="0,7,0,0"
+                            <TextBlock Text="Preparazione, servizi e rientro" FontSize="14" Margin="0,7,0,0"
                                        Foreground="{DynamicResource AppMutedTextBrush}" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Grid>

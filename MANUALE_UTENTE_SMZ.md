@@ -1,360 +1,441 @@
 # Manuale utente SMZ
 
-Questo manuale descrive l'uso operativo dell'applicazione SMZ per la gestione di personale, servizi giornalieri, immersioni, scadenze, archivio, backup, contabilita e report.
+Edizione aggiornata al **25 novembre 2026**.
 
-## 1. Avvio dell'applicazione
+Guida all'uso del gestionale per personale, servizi giornalieri, immersioni, calendario reparto, contabilità, stampe e protezione dei dati. Descrive le funzioni presenti nella versione corrente; le funzioni ancora in progettazione sono indicate espressamente.
 
-Avviare l'app con uno dei file presenti nella cartella principale:
+## 1. Installazione, avvio e accesso
 
-- `Avvia-SMZ.cmd`
-- `Avvia-SMZ.ps1`
+### Prima installazione operativa
 
-All'avvio compare la welcome page. Premendo **Entra nel gestionale** viene aperta la pagina di accesso sopra la welcome, che resta visibile e temporaneamente bloccata fino alla chiusura del login.
+1. Estrarre interamente il pacchetto di installazione per dati reali.
+2. Avviare **INSTALLA-E-AVVIA-SMZ.cmd**.
+3. Se viene riconosciuto il database già in uso, scegliere **Sì** per conservarlo. Altrimenti selezionare il database reale o un backup **.smzbak**.
+4. Attendere il completamento. L'installatore configura il percorso dei dati e crea i collegamenti **SMZ** sul Desktop e nel menu Start.
 
-Al primo accesso, se non esistono account, viene richiesto di creare il primo amministratore indicando il proprio **PerID** e una password di almeno 10 caratteri. La password non viene salvata in chiaro.
+Il pacchetto operativo non contiene persone o servizi di esempio. Non occorre creare dati fittizi per iniziare a usare un archivio reale.
 
-Agli avvii successivi viene mostrata la pagina di accesso. Inserire:
+### Avvii successivi
 
-- il proprio **PerID**;
-- la propria password.
+Usare il collegamento **SMZ** sul Desktop o nel menu Start. Nella cartella del programma installato è disponibile anche **AVVIA-SMZ.cmd**.
 
-Una password temporanea assegnata da un amministratore deve essere cambiata prima di entrare nel gestionale.
+Si apre la pagina iniziale con **Entra nel gestionale**, il pulsante audio e **ESCI**. **Entra nel gestionale** apre l'accesso; la pagina iniziale rimane temporaneamente bloccata finché la finestra di accesso non viene chiusa.
 
-La welcome page contiene:
+Inserire **PerID** e **password**. Se il database non contiene account, viene richiesta la creazione del primo amministratore con un PerID presente nell'anagrafica e una password di almeno 10 caratteri. Le password non sono memorizzate in chiaro. Una password temporanea deve essere cambiata prima di entrare.
 
-- pulsante **Entra nel gestionale** per aprire il login;
-- pulsante audio con icona per attivare o disattivare il suono della welcome;
-- pulsante **ESCI** per chiudere direttamente dalla welcome.
+Dopo l'accesso si apre l'area autorizzata. **Disconnetti** torna alla pagina iniziale. Nella modalità di sviluppo Debug il login è volutamente disattivato: questo comportamento è distinto dalla distribuzione operativa.
 
-Dopo un accesso riuscito si entra direttamente nell'area autorizzata, senza mostrare nuovamente la welcome. Il comando **Disconnetti** torna alla welcome page.
+### Quale archivio viene aperto
 
-Se si chiude l'app dalla welcome non viene mostrato l'avviso sulle modifiche non salvate. Dopo l'ingresso nel gestionale, invece, la chiusura dell'app controlla eventuali modifiche non salvate.
+La versione installata usa il database selezionato durante l'installazione. Se quel percorso non è disponibile, segnala il problema: non deve essere sostituito con un archivio vuoto. Conservare il file **installazione.json** nella cartella del programma e utilizzare i collegamenti predisposti dall'installatore.
 
-## 2. Navigazione generale
+## 2. Navigazione e profili
 
-La barra laterale permette di accedere alle sezioni principali:
+### Menu laterale
 
-- **Dashboard operativa**
-- **Servizio giornaliero**
-- **Personale**
-- **Backup e archivio**
-- **Contabilita**
-- **Stampe e report**
-- **Amministrazione**
+Le voci sono **Dashboard operativa**, **Servizio giornaliero**, **Personale**, **Backup e archivio**, **Contabilita**, **Stampe e report**, **Gestione missioni** e **Amministrazione**. La loro disponibilità dipende dal profilo.
 
-La barra superiore mostra data, ora e pulsante **ESCI**. La barra inferiore mostra lo stato operativo e le informazioni sui backup.
+| Profilo | Funzioni disponibili |
+|---|---|
+| Utente base | Inserire e salvare servizi, stampare i servizi e il libretto del sommozzatore. Non accede a personale, contabilità, backup o amministrazione. |
+| Utente avanzato | Usare tutte le funzioni operative, compresi personale, contabilità, stampe e backup. Non accede ad Amministrazione o alla modifica dei cataloghi amministrativi. |
+| Admin | Usare tutte le funzioni, compresa Amministrazione con cataloghi, tariffe e gestione degli account. |
 
-I controlli **A−**, **percentuale** e **A+** regolano la dimensione dell'interfaccia dal 70% al 150%. La preferenza viene ricordata sul PC e nel profilo dati in uso. Il pulsante con la percentuale ripristina il 100%; sono disponibili anche **Ctrl e −**, **Ctrl e +**, **Ctrl e 0**.
+Il menu mostra nominativo, PerID e profilo dell'utente corrente. **Cambia password** modifica la propria password; **Disconnetti** chiude la sessione.
 
-Quando lo spazio diminuisce, schede e campi si dispongono su piu righe e il menu laterale puo mostrare solo le icone: passando il mouse si legge il nome della sezione. In questa modalita **PW** apre il cambio password e la freccia permette di disconnettersi. Pagine e finestre di dialogo scorrono verticalmente; le tabelle mantengono colonne leggibili con scorrimento orizzontale.
+### Dimensione dell'interfaccia
 
-La barra laterale mostra anche il nominativo, il PerID e il profilo dell'utente corrente. I comandi **Cambia password** e **Disconnetti** permettono rispettivamente di aggiornare la propria password o tornare alla pagina di accesso.
+I controlli **A−**, **percentuale** e **A+** regolano la dimensione dal 70% al 150%. Il pulsante della percentuale riporta al 100%. Sono disponibili anche **Ctrl e −**, **Ctrl e +**, **Ctrl e 0**.
 
-Il profilo **Base** entra direttamente nella sezione **Personale** e puo consultare, creare e modificare le anagrafiche. Non puo cessare o eliminare personale e non vede le altre aree operative.
+La preferenza viene ricordata per il profilo dati sul PC. Quando lo spazio diminuisce, i campi si dispongono su più righe e il menu può mostrare soltanto le icone: passando il mouse compare il nome della voce. **PW** apre il cambio password e la freccia permette di disconnettersi.
 
-## 3. Dashboard operativa
+Pagine e finestre possono scorrere verticalmente. Le tabelle ampie mantengono lo scorrimento orizzontale. La barra inferiore riporta l'esito delle operazioni e lo stato dei backup: controllarla dopo un salvataggio o un'esportazione.
 
-La dashboard raccoglie le informazioni principali:
+## 3. Dashboard e calendario reparto
 
-- accesso rapido ai moduli;
-- riepilogo scadenze visite mediche;
-- elenco delle visite scadute o in scadenza;
-- criticita operative non sanitarie;
-- collegamenti rapidi agli elenchi interessati.
+### Collegamenti rapidi
 
-Il pulsante **Vai all'elenco** delle criticita operative e' abilitato solo quando sono presenti criticita.
+La dashboard di utenti avanzati e admin contiene sei card: **Servizio giornaliero**, **Personale**, **Contabilità**, **Backup e archivio**, **Stampe e report** e **Gestione missioni**.
+
+**Amministrazione** resta nel menu laterale. La card e la voce laterale **Gestione missioni** mostrano **«Ci stiamo lavorando»**: il modulo non è ancora disponibile.
+
+### Scadenze visite mediche
+
+Il riquadro mostra il numero di persone con visite scadute o in scadenza e un elenco delle segnalazioni principali. Una segnalazione permette di raggiungere la scheda interessata; **Vai all'elenco** apre Personale.
+
+Le visite sono informative nel gestionale: mancanti o scadute non bloccano il salvataggio di schede, servizi o contabilità. Il calendario reparto è separato dallo scadenzario medico.
+
+### Consultare e inserire eventi
+
+Il **Calendario reparto** funziona senza Internet e conserva gli eventi nel database SMZ.
+
+1. Usare le frecce per cambiare mese o **Oggi** per tornare alla data corrente.
+2. Selezionare un giorno per vedere gli eventi della giornata.
+3. Premere **+ Nuovo evento**.
+4. Compilare **Titolo**, **Categoria** e **Data**; l'ora e le note sono facoltative.
+5. Premere **Salva**.
+
+Le categorie sono **Appuntamento** e **Scadenza**. Le scadenze possono essere segnate come completate. Per modificare o eliminare un evento, selezionarlo nell'elenco sotto il calendario.
+
+Gli indicatori colorati distinguono appuntamenti, scadenze, scadenze superate e completate. Le visite mediche non vengono inserite automaticamente come eventi. Gli eventi salvati sono inclusi nel backup del database.
 
 ## 4. Personale
 
-La sezione **Personale** gestisce l'anagrafica degli operatori.
+### Ricerca e apertura della scheda
 
-### Ricerca
+Usare i filtri disponibili, fra cui cognome, abilitazione e visite entro una data. **Cerca** applica la ricerca e **Pulisci** azzera i filtri. **Apri scheda** apre il nominativo; **Nuovo** prepara una nuova scheda.
 
-Sono disponibili filtri per:
+Il personale è sempre ordinato per qualifica, dalla più alta alla più bassa. Negli elenchi anagrafici e nei selettori del servizio, a parità di qualifica viene prima la decorrenza più anziana, poi cognome e nome.
 
-- cognome;
-- abilitazione;
-- visite entro una certa data.
+La scheda contiene dati anagrafici, recapiti, stato di servizio, qualifica e decorrenza, abilitazioni, visite mediche e attagliamento. Compilare i campi richiesti e premere **Salva**. Le modifiche dell'editor devono essere salvate esplicitamente.
 
-Usare **Cerca** per applicare i filtri e **Pulisci** per azzerarli.
+### Correggere un PerID inserito per errore (solo Admin)
 
-### Scheda personale
+Aprire la scheda in **Personale** e premere **Correggi PerID**, ultimo comando della barra superiore **Scheda anagrafica**. Il pulsante compare solo all'admin sulle schede già salvate. Se ci sono modifiche non salvate alla scheda, al servizio o alle tariffe, salvarle o annullarle prima. Nella finestra indicare il numero corretto e, se necessario, correggere cognome e nome. Verificare i dati, selezionare la conferma e premere **Conferma correzione**.
 
-Con **Nuovo** si apre una nuova scheda. Con **Apri scheda** si modifica il nominativo selezionato.
+L'app rifiuta numeri già assegnati e crea un backup locale prima di intervenire; se il backup non riesce, la correzione non parte. Servizi, immersioni, abilitazioni, visite, attagliamento, chiusure mensili interne e account restano collegati alla stessa persona. Gli importi delle chiusure e la password restano conservati. Per gli account, il nuovo PerID diventa il numero da usare al login; se si corregge il proprio account, l'app richiede un nuovo accesso. Una chiusura con identità non riconoscibile viene segnalata: verificarla e rigenerarla da **Contabilità** prima di riprovare.
 
-La scheda contiene dati anagrafici, recapiti, stato di servizio, qualifiche, abilitazioni, visite mediche e attagliamento.
+Le copie nell'archivio personale e i documenti già esportati restano storici; le nuove stampe usano i dati corretti. Il salvataggio della scheda segnala eventuali numeri nel nome o nel cognome: il PerID va nel proprio campo.
 
-Ogni tipo di abilitazione puo essere inserito una sola volta per persona. Per cambiare livello, date o note, selezionare la riga esistente e usare **Aggiorna abilitazione**. Un nuovo inserimento dello stesso tipo, oppure il cambio di una riga verso un tipo gia presente, viene rifiutato. Eventuali doppioni gia registrati restano consultabili: prima di salvare quella scheda occorre mantenere una sola riga per tipo, verificando quali dati conservare.
+### Abilitazioni individuali
 
-Le visite mediche operative sono il mantenimento brevetto M.M. (24 mesi) e la visita D.Lgs. 81/08 (12 mesi). Sono facoltative: visite mancanti o scadute non bloccano salvataggio, servizi o contabilita. La visita bimestrale e disattivata e non compare nei menu, nella scheda o nello scadenzario; eventuali dati gia registrati restano conservati nel database.
+Nella scheda **Abilitazioni**:
 
-Usare **Salva** per registrare le modifiche. L'app segnala eventuali modifiche non salvate in chiusura.
+1. Scegliere il tipo e compilare i campi previsti per quella voce.
+2. Premere **Aggiungi abilitazione** per inserire la riga nella scheda.
+3. Per correggere una riga, selezionarla e usare **Aggiorna abilitazione**.
+4. Premere **Salva** sulla scheda personale per registrare le modifiche nel database.
+
+Ogni tipo può comparire una sola volta per persona. Un duplicato viene rifiutato. Se una vecchia scheda contiene doppioni, verificare quali dati conservare e mantenere una sola riga per tipo prima di salvare. **Pulisci editor** prepara un nuovo inserimento; **Rimuovi selezionata** toglie la riga selezionata.
+
+### Visite mediche
+
+Le periodicità impostate nell'app sono **24 mesi** per il mantenimento brevetto M.M. e **12 mesi** per la visita D.Lgs. 81/08. La visita bimestrale è disattivata e non compare nei menu o nello scadenzario; eventuali registrazioni precedenti restano conservate.
+
+Le visite sono facoltative ai fini del salvataggio nel gestionale. Dopo aver compilato o aggiornato i dati della visita, salvare la scheda personale. La mancanza di una visita non impedisce di compilare i servizi.
 
 ### Cessazione ed eliminazione
 
-Il comando **Cessa da oggi** archivia operativamente il personale. L'eliminazione definitiva va usata con cautela perche rimuove stabilmente la scheda.
+**Cessa da oggi** imposta la fine del servizio alla data corrente. Conserva la scheda e lo storico, ma la persona non viene proposta nei nuovi servizi successivi alla data di fine servizio. Se esiste un account, viene proposta anche la sua sospensione.
+
+**Elimina definitivamente** è destinato alle schede create per errore. Se la persona è collegata a servizi salvati, l'eliminazione viene bloccata. La cessazione non equivale a una cancellazione definitiva.
 
 ## 5. Servizio giornaliero
 
-La sezione **Servizio giornaliero** consente di creare, modificare, duplicare, stampare ed eliminare servizi.
+### Cercare i servizi
 
-Gli elenchi del personale sono ordinati per qualifica, dalla piu alta alla piu bassa. Nell'anagrafica e nei selettori del servizio, a parita di qualifica si considera prima la decorrenza piu anziana, poi cognome e nome.
+I filtri **Localita** e **N. servizio** si combinano con **Periodo**:
 
-La selezione **Personale impiegato** mostra due colonne, ciascuna con **Qualifica**, **Nome**, **Presente**, **Ruolo** e **Gruppo**. L'ordine si legge dall'alto in basso nella prima colonna, poi nella seconda. Spuntare i presenti e, quando necessario, cambiare ruolo o gruppo dai menu. La qualifica usa la sigla breve: passando il mouse sulla sigla si legge il nome esteso. Contatti e note non sono mostrati in questo selettore. Le sigle sono elencate in `ABBREVIAZIONI_QUALIFICHE.md`.
+| Modalità | Selezione |
+|---|---|
+| Mese | Mese e anno da consultare. |
+| Giorno | Una data specifica. |
+| Intervallo | Date Dal e Al, entrambe comprese. |
 
-### Elenco servizi
+Per un intervallo occorre compilare entrambe le date; **Dal** deve precedere o coincidere con **Al**. La ricerca comprende tutti i servizi del periodo selezionato. **Reimposta** cancella la ricerca e torna al mese corrente. Gli stessi filtri sono presenti nella scheda Servizi di Stampe e report.
 
-La parte iniziale mostra i servizi compilati. La ricerca consente di filtrare per:
+### Creare, aprire o duplicare
 
-- localita;
-- numero servizio;
-- data o mese.
+- **Nuovo** apre una nuova scheda servizio.
+- **Apri** apre il servizio della riga selezionata.
+- **Duplica** prepara un nuovo servizio dai dati di uno esistente: controllare data, numero ordine, presenze e dati delle immersioni prima di salvarlo.
+- **Elimina** rimuove il servizio selezionato dopo conferma.
+- **Importa** legge il vecchio formato di pacchetto servizio; vedere i limiti nella sezione 10.
 
-Comandi principali:
+### Testata del servizio
 
-- **Nuovo**: apre una nuova bozza servizio;
-- **Duplica**: crea una nuova bozza partendo dal servizio selezionato;
-- **Elimina**: rimuove il servizio selezionato;
-- **Importa**: importa un pacchetto servizio;
-- **Apri**: apre il servizio selezionato.
+Compilare data, numero ordine, tipo servizio, orario, località, natanti, scopo, responsabile, attività e note.
 
-### Compilazione servizio
+Il numero ordine viene proposto dal giorno progressivo dell'anno, nel formato **001–366**. Può essere modificato; se è stato personalizzato, controllarlo quando si cambia la data.
 
-Nel dettaglio servizio compilare:
+La scheda presenta **Natante 1** e **Natante 2**, con il secondo facoltativo. I mezzi selezionati vengono conservati e riportati nelle stampe. **Orario in deroga** permette di specificare un orario diverso da quello proposto.
 
-- data;
-- numero ordine;
-- orario servizio;
-- eventuale deroga oraria;
-- tipo servizio;
-- localita;
-- due campi natante nello stesso ordine di servizio (secondo facoltativo), affiancati alla localita;
-- scopo immersione;
-- responsabile servizio;
-- indennita;
-- attivita svolta e note.
-
-La scheda usa righe compatte: **Orario in deroga** e affiancato a **Orario servizio**; **Lavoro straordinario**, **Indennita fuori sede** e **Indennita OP** sono sulla stessa riga. Gli orari aggiuntivi compaiono quando si attiva la relativa opzione. Nelle finestre molto strette le righe di questi campi scorrono orizzontalmente.
+**Lavoro straordinario**, **Indennita fuori sede** e **Indennita OP** sono opzioni distinte. Attivando lo straordinario compaiono i campi di inizio e fine. Se lo spazio è ridotto, alcune righe scorrono orizzontalmente.
 
 ### Personale impiegato
 
-La tabella **Personale impiegato** permette di indicare presenze, gruppo operativo, ruolo, contatti e note.
+Selezionare i presenti e assegnare, quando necessario, **Ruolo** e **Gruppo**. Le colonne della selezione interna sono **Qualifica**, **Nome**, **Presente**, **Ruolo** e **Gruppo**.
 
-Sono presenti anche sezioni dedicate a:
+Il personale è sempre ordinato per qualifica. L'ordine delle due colonne si legge dall'alto in basso nella prima e poi nella seconda. Passando il mouse sulla qualifica abbreviata si legge la descrizione estesa.
 
-- operatori sub di altri reparti;
-- assistenza SMZ occasionale.
+Le sezioni aggiuntive sono:
 
-Queste righe sono legate al singolo servizio e non necessariamente all'anagrafica principale.
+- **Operatori sub altri reparti**: operatori SMZ o OSSALC registrati per quel servizio, con PerID, qualifica, nominativo, reparto, gruppo e note. Una volta compilati compaiono fra i partecipanti disponibili alle immersioni.
+- **Assistenza SMZ**: assistenze occasionali, con nominativo, qualifica, ruolo, presenza, contatti e note.
 
-### Immersioni
+Queste registrazioni restano legate al servizio e non creano automaticamente schede nell'anagrafica principale o nuove scadenze mediche.
 
-La sezione **Immersioni del servizio** permette di aggiungere una o piu immersioni.
+### Immersioni e incarichi
 
-Per ogni immersione si compilano:
+Usare **Aggiungi immersione** per creare una o più immersioni. Per ciascuna compilare orari, incarichi e note. Gli orari possono essere digitati anche come **0830**: il campo li formatta come **08:30**.
 
-- orario inizio/fine;
-- direttore immersione;
-- operatore soccorso;
-- assistenza BLSD;
-- assistenza sanitaria;
-- note immersione.
+Gli incarichi previsti sono **Direttore immersione**, **Operatore soccorso**, **Assistenza BLSD** e **Assistenza sanitaria**. Le assegnazioni vengono riportate nel **Dettaglio contabile SMZ**: la colonna **Immersione** mostra i numeri e la colonna **Ruolo** le descrizioni complete. Più incarichi vengono mostrati su righe corrispondenti.
 
-Nel dettaglio contabile SMZ in fondo pagina, le colonne **Immersione** e **Ruolo** riportano automaticamente gli incarichi scelti nei menu superiori. Il numero compare nella prima colonna; nella seconda compare soltanto la descrizione completa: **Direttore immersione**, **Operatore soccorso**, **Assistenza BLSD** o **Assistenza sanitaria**. Se una persona ha piu incarichi, numeri e descrizioni sono riportati su righe corrispondenti. I sanitari incaricati sono mostrati per consultazione.
+Per chi si immerge, scegliere il numero dell'immersione e compilare apparato, profondità, fascia, ore e categoria. Se una persona svolge un incarico in un'immersione e si immerge in un'altra, la scelta come **Operatore subacqueo** resta separata dall'incarico. Le immersioni nelle quali svolge direzione o assistenza sono escluse da quella scelta. I sanitari incaricati sono mostrati per consultazione.
 
-Per gli operatori senza incarico resta disponibile la scelta del numero dell'immersione. Si compilano poi apparato, profondita, fascia, ore e categoria. Se una persona svolge un incarico in un'immersione e si immerge in un'altra, dopo la compilazione del dettaglio contabile compare anche la scelta dell'immersione come **Operatore subacqueo**, separata dall'incarico. Le immersioni in cui svolge direzione o assistenza sono escluse da questa scelta. Numeri e ruoli vengono riproposti alla riapertura del servizio.
+### Ore individuali e riepiloghi
 
-### Salvataggio e stampa
+L'autocompilazione iniziale può proporre ore comuni, ma **una modifica salvata deve agire soltanto sulla cella interessata**. Il valore individuale viene conservato anche dopo la riapertura del servizio.
 
-Usare **Salva** in alto oppure **Salva servizio** in fondo pagina per registrare il servizio. Usare **Stampa servizio** per produrre il documento operativo. Tutti i natanti scelti vengono salvati e riportati nelle stampe.
+Esempio: se due operatori hanno rispettivamente **2** e **3** ore, devono rimanere 2 e 3 nelle rispettive righe. Il riepilogo delle ore effettive mostra **2-3**, senza trasformarle in una media o in un totale. Orari del servizio, orari dell'immersione e ore individuali sono informazioni distinte.
 
-## 6. Backup e archivio
+### Salvare e stampare
 
-La sezione **Backup e archivio** serve per proteggere e recuperare i dati.
+Premere **Salva** in alto oppure **Salva servizio** in fondo. Verificare il messaggio di esito prima di chiudere la scheda. **Stampa servizio** apre la finestra di stampa del foglio operativo; controllare il formato e la stampante selezionata.
 
-### Backup
+La chiusura del programma segnala eventuali modifiche non salvate. La presenza di un backup automatico non sostituisce il comando Salva dei dati ancora nell'editor.
 
-Comandi disponibili:
+## 6. Backup, ripristino e trasferimento dei dati
 
-- **Crea backup locale**: salva una copia locale del database;
-- **Crea backup esterno**: salva una copia nella cartella esterna configurata;
-- **Configura cartella esterna**: imposta la destinazione dei backup esterni;
-- **Ripristina da backup**: ripristina un file di backup.
+### Creare le copie di sicurezza
 
-Prima del ripristino viene creato un backup di sicurezza.
+Aprire **Backup e archivio**. I comandi sono:
+
+| Comando | Operazione |
+|---|---|
+| Crea backup locale | Crea un file .smzbak sul PC. |
+| Cambia cartella locale | Sceglie una cartella diversa per i backup locali, anche automatici. |
+| Scegli dispositivo esterno | Mostra i dispositivi disponibili, con nome e lettera dell'unità, e permette di scegliere la cartella esterna. |
+| Crea backup esterno | Apre la scelta del dispositivo e della cartella, proponendo la destinazione precedente, e crea la copia dopo la conferma. |
+| Ripristina da backup | Controlla il file scelto e sostituisce l'archivio corrente con il suo contenuto. |
+
+Per la copia esterna usare il supporto previsto dall'ufficio, per esempio una chiavetta o un disco separato. Nel selettore **Dispositivo** scegliere l'unità; **Sfoglia...** consente di indicare una cartella precisa. Dopo aver collegato un nuovo supporto premere **Aggiorna**.
+
+La nuova destinazione viene memorizzata solo dopo la creazione del primo backup. Il percorso rimane valido alle riaperture e per i backup automatici; i backup precedenti restano nella vecchia cartella. Se il primo backup fallisce, rimane in uso la destinazione precedente.
+
+Controllare **Ultimo backup locale**, **Ultimo backup esterno**, **Cartella locale** e **Cartella esterna**. Se la destinazione non è disponibile, il programma segnala l'errore: riprovare dopo aver collegato il supporto.
+
+Il programma esegue backup anche dopo le principali operazioni di salvataggio e all'avvio quando necessario. Salvare comunque il lavoro e creare una copia esterna prima di aggiornamenti, trasferimenti o interventi importanti.
+
+### Cosa contiene un backup ordinario
+
+Il file **.smzbak** contiene il database con personale, abilitazioni, visite, servizi, immersioni, calendario, contabilità, chiusure mensili, cataloghi, tariffe, account e password memorizzate nel database. Include anche i file presenti nella cartella **Export** dell'applicazione, quando disponibili.
+
+Documenti salvati in altre cartelle non sono automaticamente inclusi. La configurazione del supporto esterno va verificata sul PC di destinazione. Il backup dei dati non contiene l'intero programma installato.
+
+### Ripristinare un backup
+
+1. Salvare le modifiche aperte.
+2. Aprire **Backup e archivio → Ripristina da backup**.
+3. Selezionare il file **.smzbak**, controllandone data e provenienza.
+4. Leggere la conferma: i dati attuali vengono sostituiti.
+5. Confermare e attendere il messaggio di completamento.
+6. Accedere nuovamente con un account del database ripristinato; se il programma si chiude, riaprirlo.
+7. Verificare personale, ultimi servizi, periodo contabile e destinazione dei backup esterni.
+
+Prima della sostituzione SMZ crea un backup di sicurezza dell'archivio corrente e ne mostra il percorso. Un file non valido o danneggiato viene rifiutato. Le modifiche rimaste non salvate nell'editor non sono comprese nella copia e vengono perse con il ripristino.
+
+**Il ripristino sostituisce i dati: non unisce due database.** Ripristinare un vecchio backup può quindi far tornare i dati a una data precedente. Non confonderlo con l'aggiornamento del programma.
+
+### Portare su questo PC i dati aggiornati del lavoro
+
+Sul PC del lavoro, salvare tutto e creare un backup esterno. Trasferire il file **.smzbak** sul PC di destinazione e usare la procedura di ripristino appena descritta. Le modifiche al programma installato restano; sono i dati locali a essere sostituiti.
+
+Il PC del lavoro rimane l'archivio principale. Le copie sui due computer non si aggiornano automaticamente: evitare di riportare al lavoro una copia più vecchia che cancellerebbe i servizi registrati nel frattempo.
+
+Per un PC nuovo, usare prima l'installatore operativo e selezionare direttamente il backup o il database reale. Non copiare soltanto il file **.db** mentre SMZ è aperto: usare il backup prodotto dall'applicazione.
 
 ### Archivio personale
 
-L'archivio contiene schede eliminate dalla parte operativa ma ancora recuperabili.
+La stessa sezione contiene le schede presenti nell'archivio anagrafico recuperabile. **Ripristina** riporta una scheda nell'elenco operativo; **Elimina** rimuove definitivamente quella scheda archiviata dopo conferma.
 
-Comandi:
+L'archivio personale e il backup completo sono funzioni diverse: il primo riguarda singole schede, il secondo l'intero database. Le persone cessate restano nello storico secondo il loro stato di servizio.
 
-- **Ripristina**: riporta la scheda nell'elenco operativo;
-- **Elimina**: elimina definitivamente la scheda archiviata.
+## 7. Contabilità e chiusure mensili
 
-## 7. Contabilita
+### Consultare il periodo
 
-La sezione **Contabilita** riepiloga i dati mensili per immersioni, sanitari e assistenza SMZ.
+Aprire **Contabilita**, scegliere mese e anno e premere **Aggiorna**. Sono disponibili i prospetti per immersioni SMZ e assistenza SMZ. I filtri del dettaglio immersioni comprendono data, numero servizio, nominativo e apparato; **Pulisci filtri** li azzera. I sanitari rimangono inclusi nel prospetto mensile di assistenza delle stampe, senza una tabella separata nella pagina Contabilità.
 
-### Selezione periodo
+Le righe contabili distinguono data, ordine di servizio e dati della partecipazione. I prospetti di sanitari e assistenza mostrano giornate e trentesimi secondo le regole impostate nel gestionale.
 
-Selezionare mese e anno, poi usare **Aggiorna**.
+### Tariffe e ore
 
-Il pulsante di salvataggio dell'elaborazione mensile conserva il riepilogo del periodo selezionato.
+L'importo delle immersioni deriva dalla **tariffa oraria finale della categoria moltiplicata per le ore contabili registrate**. Le tariffe ADD sono già ridotte del 50%, quelle C.I. del 20% e quelle SPER già maggiorate del 25%: il gestionale non applica nuovamente queste percentuali.
 
-Se il mese e gia chiuso, le tabelle mostrano gli importi salvati. Dopo una correzione ai calcoli o alle tariffe, usare **Rigenera chiusura** per ricalcolare quel mese dai servizi e registrare i nuovi importi. Il programma chiede conferma prima di sostituire la chiusura precedente.
+Esempio di calcolo: con tariffa configurata di **2,50 euro** e **2 ore**, l'importo è **5,00 euro**. L'esempio illustra il calcolo e non sostituisce la verifica della tariffa effettivamente configurata in Amministrazione.
 
-### Contabilita SMZ immersioni
+### Chiudere o rigenerare un mese
 
-La tabella mostra righe contabili separate per data e ordine di servizio.
+**Chiudi mese** salva un'elaborazione del periodo. Quando esiste già una chiusura, il comando diventa **Rigenera chiusura** e chiede conferma prima di sostituirla con i conteggi correnti.
 
-L'importo si calcola moltiplicando la tariffa oraria finale della categoria per le ore contabili inserite. Le tariffe ADD comprendono gia la riduzione del 50%, le tariffe C.I. quella del 20% e le tariffe SPER la maggiorazione del 25%: riepilogo del servizio e contabilita mensile non applicano nuovamente queste percentuali. Le ore restano quelle registrate nel servizio.
+Un mese chiuso mostra gli importi salvati. La successiva modifica di un servizio o di una tariffa non cambia automaticamente quella chiusura. Per aggiornare gli importi del mese occorre scegliere consapevolmente **Rigenera chiusura**.
 
-Esempi per un'ora nella fascia 00/12: A.R.A. addestrativa 2,50 euro, Camera Iperbarica 4,00 euro, A.R.A. sperimentale 6,25 euro, con le tariffe iniziali del programma.
+Prima di rigenerare un mese già utilizzato per stampe o pagamenti, creare un backup esterno e conservare i prospetti precedenti. Il comando sostituisce la chiusura salvata: non equivale a una cronologia automatica di tutte le versioni.
 
-Filtri disponibili:
+### Esportazioni contabili
 
-- data;
-- numero servizio;
-- nominativo;
-- apparato.
+In **Stampe e report → Contabilità immersioni** sono disponibili **Esporta Excel**, **Esporta CSV** e **Stampa**. Il CSV richiede una chiusura mensile già salvata; se manca, il programma chiede prima di usare **Chiudi mese**.
 
-Usare **Pulisci filtri** per azzerare la ricerca.
+Controllare periodo, filtri e contenuto prima di inviare un prospetto. Per assistenza/sanitari e indennità fuori sede sono disponibili i documenti Word descritti nella sezione successiva.
 
-### Sanitari impiegati
-
-Mostra il riepilogo per personale sanitario, con giornate e trentesimi maturati.
-
-### Assistenza SMZ
-
-Mostra il riepilogo dell'assistenza SMZ aggregata per nominativo. Conviene usare sempre la stessa scrittura dei nominativi per ottenere conteggi coerenti.
-
-## 8. Stampe e report
-
-La sezione **Stampe e report** raccoglie le funzioni di stampa e consultazione.
+## 8. Stampe, report e libretto
 
 ### Servizi
 
-Permette di cercare servizi salvati e stampare il servizio selezionato.
+In **Stampe e report → Servizi** cercare il periodo, selezionare il servizio e usare **Stampa servizio** o **Apri servizio**. **Esporta pacchetto** riguarda il vecchio scambio servizi e presenta i limiti descritti nella sezione 10.
 
-Il foglio di servizio usa il formato A4 verticale, con riepilogo di straordinario, presenze e immersioni e una tabella separata per il fuori sede. Ogni pagina riporta il riferimento all'ordine di servizio e la numerazione. Riepilogo e firma restano nello stesso blocco di stampa.
+Il foglio è in **A4 verticale** e contiene presenze, immersioni, straordinario e fuori sede. Ogni pagina riporta il riferimento all'ordine di servizio e la numerazione. Riepilogo e firma restano nello stesso blocco. Controllare le pagine se il servizio contiene molti partecipanti o immersioni.
 
 ### Registro immersioni
 
-Permette di consultare e stampare il registro immersioni mensile.
+La scheda **Registro immersioni** consente di selezionare mese e anno oppure un intervallo **Dal–Al**. Le due date, quando compilate, hanno precedenza sul mese. **Usa mese** cancella l'intervallo e ripristina la consultazione mensile; **Aggiorna** ricarica i dati.
 
-### Report personale
+- **Stampa registro** produce una scheda A4 per ciascuna immersione.
+- **Stampa compatta** usa il modello compatto disponibile.
 
-Permette di generare riepiloghi mensili o annuali sul personale.
+I nominativi sono ordinati per qualifica e decorrenza. Controllare il riepilogo del periodo e i dati individuali prima della stampa.
 
-Quando disponibili, usare i filtri per anno, mese, nominativo e categoria.
+### Prospetti contabili e Word
+
+In **Stampe e report** sono disponibili due schede mensili dedicate. Scegliere mese e anno e premere **Aggiorna**, quindi **Stampa riepilogo mensile** oppure **Esporta Word**:
+
+- **Assistenza SMZ**: riepilogo di assistenza e sanitari, con nominativi e trentesimi;
+- **Indennità fuori sede**: riepilogo mensile delle persone impiegate, delle date di servizio e delle giornate.
+
+Entrambi i prospetti seguono i facsimili forniti: stemma, intestazione, oggetto,
+circolare, dichiarazione, tabella e spazi per le firme del Responsabile e del
+Direttore. Mese, anno e righe vengono compilati con i dati selezionati. Le stampe
+A4 ripetono le intestazioni sulle pagine successive e riportano le firme a fine
+elenco; la data della dichiarazione e il nominativo del dichiarante restano da compilare.
+
+Per questi Word il programma chiede dove salvare il documento. Controllare sempre il percorso mostrato nell'esito; un documento salvato fuori dalla cartella Export non viene incluso automaticamente nel backup ordinario.
+
+### Altri report
+
+La scheda **Altri report** raccoglie le righe relative al personale, ai servizi e alle immersioni. Usare i selettori di periodo disponibili e il filtro nominativo; **Aggiorna** ricarica i dati e **Pulisci** azzera il filtro nominativo.
+
+### Libretto del sommozzatore
+
+Aprire **Libretto del sommozzatore**, scegliere l'operatore e premere **Aggiorna**. Vengono mostrati dati essenziali, matricola, brevetto, storico delle immersioni registrate e riepilogo di immersioni e ore.
+
+Lo storico comprende tutti gli anni e non dipende dal mese scelto negli altri report. Un operatore esterno con lo stesso PerID numerico non viene aggiunto allo storico dell'interno.
+
+**Stampa bozza A4** produce la predisposizione attuale del libretto. Il formato definitivo sul modello cartaceo resta da completare: la stampa è espressamente una bozza.
+
+### Salvare una stampa in PDF
+
+Quando si apre la finestra di stampa di Windows, scegliere **Microsoft Print to PDF**, se disponibile, e indicare il nome del file. È una modalità di stampa; il PDF non sostituisce il backup dei dati modificabili.
 
 ## 9. Amministrazione
 
-La sezione **Amministrazione** contiene la gestione utenti, i cataloghi operativi e le tariffe. La gestione degli accessi e mostrata per prima.
+La sezione è accessibile dal menu laterale agli amministratori. Contiene gestione utenti, località, mezzi, abilitazioni e tariffe.
 
 ### Gestione utenti
 
-La gestione utenti e disponibile esclusivamente agli amministratori. Ogni account e identificato dal PerID di una persona presente in anagrafica.
+Ogni account è collegato al PerID di una persona già presente in anagrafica.
 
-- **Nuovo account** crea un profilo Base o Amministratore con password temporanea.
-- **Reset password** assegna una password temporanea e obbliga l'utente a cambiarla al prossimo accesso.
-- **Sospendi/Riattiva** impedisce o ripristina l'accesso senza cancellare lo storico dell'account.
-- **Imposta Base/Rendi amministratore** modifica il livello di operativita.
+| Comando | Funzione |
+|---|---|
+| Nuovo account | Crea un profilo Utente base, Utente avanzato o Admin con password temporanea. |
+| Reset password | Imposta una password temporanea da cambiare al prossimo accesso. |
+| Sospendi / Riattiva | Blocca o ripristina l'accesso senza eliminare l'account. |
+| Applica profilo | Assegna il livello scelto nel selettore Utente base / Utente avanzato / Admin. |
 
-Il programma impedisce di sospendere o declassare l'account in uso e di rimuovere l'ultimo amministratore attivo. Quando una persona viene cessata, viene proposto di sospendere anche il relativo account.
+Non è possibile sospendere o declassare l'account della sessione corrente né rimuovere l'ultimo amministratore attivo. **Cambia password** nel menu laterale permette invece a ciascun utente di modificare la propria password.
 
-### Localita operative
+### Località e mezzi nautici
 
-Permette di aggiungere o modificare le localita usate nei servizi.
+Scrivere il nome nel campo di inserimento e premere **Aggiungi** per creare una voce. Modificare le celle della tabella e usare **Salva localita** oppure **Salva mezzi** per registrare le correzioni.
 
-Campi principali:
+Le località hanno descrizione, provincia, ordine e stato attivo. I mezzi hanno descrizione, sigla, ordine e stato attivo. Disattivare una voce che non deve più essere proposta nei nuovi servizi, conservando i riferimenti storici.
 
-- descrizione;
-- provincia;
-- ordine;
-- attiva.
+### Catalogo abilitazioni
 
-Usare **Salva localita** per registrare le modifiche.
+Nel riquadro **Abilitazioni**, usare **Aggiungi** per una nuova voce. La tabella permette di modificare descrizione, categoria, ordine, stato attivo e i campi previsti: livello, scadenza e profondità. Confermare con **Salva abilitazioni**.
 
-### Mezzi nautici
-
-Permette di aggiungere o modificare i mezzi disponibili nel servizio giornaliero.
-
-Campi principali:
-
-- descrizione;
-- sigla;
-- ordine;
-- attiva.
-
-Usare **Salva mezzi** per registrare le modifiche.
+Le voci disattivate restano nelle schede già registrate. Non creare una nuova voce soltanto per correggere il nome di una voce esistente: aggiornare quella corretta e salvare.
 
 ### Tariffe contabili
 
-Permette di modificare le tariffe usate nei calcoli contabili.
+Modificare la tariffa relativa ad apparato, fascia e categoria e premere **Salva tariffe**. Inserire l'importo orario finale, già comprensivo della riduzione o maggiorazione prevista dalla categoria.
 
-La tariffa da inserire e l'importo orario finale della categoria, comprensivo della relativa riduzione o maggiorazione. Le tariffe personalizzate vengono conservate all'avvio. I vecchi cataloghi che coincidono interamente con i valori iniziali del programma vengono aggiornati automaticamente al nuovo criterio.
+Le tariffe personalizzate sono conservate all'avvio. I vecchi cataloghi interamente coincidenti con i valori iniziali possono essere aggiornati dal programma al criterio corrente. Una modifica alle tariffe non rigenera da sola i mesi già chiusi.
 
-Campi principali:
+## 10. Gestione missioni e vecchio scambio servizi
 
-- apparato;
-- fascia;
-- categoria;
-- tariffa;
-- attiva.
+### Gestione missioni: funzione in preparazione
 
-Usare **Salva tariffe** per registrare le modifiche.
+La card della dashboard e la voce laterale **Gestione missioni** mostrano **«Ci stiamo lavorando»**. Al momento non preparano missioni e non aprono un'applicazione fuori sede.
 
-## 10. Date e campi calendario
+Il progetto futuro prevede un solo PC per il team, compilazione offline e consegna dei servizi al rientro, con importi calcolati in sede. Questa procedura non è ancora implementata e non va confusa con il trasferimento di un backup completo.
 
-I campi data accettano inserimento manuale e selezione tramite calendario.
+### Vecchio formato .smzsvc
 
-Quando presente, il selettore data puo consentire anche la scelta del mese visualizzato, utile per le ricerche mensili.
+Sono già disponibili **Esporta pacchetto** in Stampe e report e **Importa** nel Servizio giornaliero. Riguardano un singolo servizio nel formato precedente, non una missione completa.
 
-## 11. Chiusura dell'app
+Questo scambio è incompleto: non impedisce di importare più volte lo stesso file e non trasferisce tutti i dati degli operatori sub esterni. Non considerarlo una procedura definitiva per i servizi reali fuori sede. Prima di un eventuale utilizzo occorre verificare il caso su una copia separata e controllare tutti i dati ricevuti.
 
-Per chiudere l'app:
+Per avere su un altro PC l'intero archivio aggiornato, usare invece **backup .smzbak e ripristino**.
 
-- usare **ESCI** nella welcome;
-- usare **ESCI** nella barra superiore dopo l'accesso;
-- oppure usare la **X** della finestra.
+## 11. Aggiornamento automatico del programma
 
-Dopo l'accesso al gestionale, se ci sono modifiche non salvate, l'app mostra un messaggio di conferma prima della chiusura.
+L'eseguibile di aggiornamento, per esempio **SMZ-Aggiornamento-win-x64-2026-11-18.exe**, aggiorna un'installazione operativa Windows a 64 bit già esistente. Contiene il programma e non un database di esempio; non richiede una separata installazione di .NET sul PC destinatario.
 
-## 12. Buone pratiche operative
+### Procedura
 
-- Salvare sempre dopo modifiche a personale, servizi, tariffe e cataloghi.
-- Creare un backup esterno a fine giornata o prima di modifiche importanti.
-- Prima di ripristinare un backup, verificare di avere scelto il file corretto.
-- Usare descrizioni coerenti per assistenza SMZ occasionale, cosi i riepiloghi contabili restano corretti.
-- Controllare la dashboard all'avvio per visite scadute, visite in scadenza e criticita operative.
-- Verificare mese e anno prima di salvare elaborazioni contabili.
+1. Salvare il lavoro e chiudere SMZ.
+2. Copiare il file di aggiornamento sul Desktop o in Download del PC da aggiornare, fuori dalla cartella di installazione.
+3. Avviarlo con doppio clic. L'installazione standard viene riconosciuta automaticamente; se necessario viene chiesto di selezionare il programma installato.
+4. Attendere **Aggiornamento completato**, poi premere **Avvia SMZ**.
+5. Controllare l'apertura dell'archivio abituale e gli ultimi servizi salvati.
 
-## 13. Risoluzione problemi rapida
+Se SMZ è ancora aperto, l'aggiornamento chiede di chiuderlo e premere **Riprova**. Non chiude forzatamente il programma. Se una verifica o un backup falliscono, l'aggiornamento si ferma e mostra il problema.
 
-### Non vedo l'ultima modifica grafica
+### Dati conservati e copie
 
-Chiudere e riaprire l'applicazione. Se necessario, eseguire una nuova build.
+L'aggiornamento conserva percorso del database, account, password, cataloghi, tariffe, export, preferenze, impostazioni dei backup e collegamenti. Prima della sostituzione verifica una copia del database e degli export, copia le altre impostazioni e mantiene il programma precedente.
 
-### Non trovo un servizio vecchio
+Nell'installazione standard le copie sono in **%LOCALAPPDATA%\Programs\SMZ-Aggiornamenti**, in una sottocartella per ogni aggiornamento. La schermata finale mostra il percorso effettivo.
 
-Usare la ricerca per data, mese, numero servizio o localita nella sezione **Servizio giornaliero** o in **Stampe e report**.
+La cartella contiene **prima-aggiornamento.smzbak**, una copia del database, **Dati-e-impostazioni**, la configurazione precedente e **Programma-precedente**. I backup storici non vengono cancellati. Queste copie locali non sostituiscono il backup su supporto separato.
 
-### Un conteggio contabile non torna
+### Interruzione o messaggio di recupero
 
-Controllare:
+Riaprire lo stesso eseguibile di aggiornamento. La procedura controlla l'operazione sospesa e tenta il recupero del programma precedente prima di riprovare. Non eliminare il file di segnalazione dell'aggiornamento per forzare l'avvio e non avviare il vecchio programma direttamente dalla cartella di sicurezza.
 
-- presenza del personale nel servizio;
-- ruoli immersione;
-- dettaglio contabile SMZ;
-- periodo selezionato in contabilita;
-- eventuali filtri attivi.
+Se il recupero non riesce, conservare le copie e il messaggio per l'assistenza. La versione corrente dell'eseguibile non ha firma Authenticode: Windows può mostrare un avviso sul produttore; verificare di usare il file ricevuto e la relativa impronta SHA-256.
 
-### Devo recuperare personale archiviato
+**Aggiornamento e ripristino sono operazioni diverse:** l'aggiornamento conserva il database già presente su quel PC; il ripristino lo sostituisce con quello contenuto nel backup scelto.
 
-Andare in **Backup e archivio**, selezionare la scheda e usare **Ripristina**.
+## 12. Date, salvataggio e chiusura
 
-### Devo trasferire o proteggere i dati
+Le date si possono digitare nel formato **gg/mm/aaaa** oppure scegliere dal calendario disponibile accanto al campo. Per un intervallo servono entrambe le date. Gli orari usano il formato **HH:mm**; nei campi immersione è prevista anche la digitazione compatta, per esempio 0830.
 
-Usare **Crea backup esterno** e verificare che la cartella esterna sia configurata correttamente.
+Usare **Salva** nella scheda che si sta modificando. Dopo un'operazione controllare il messaggio nella barra di stato: un avviso di backup non riuscito richiede di verificare la copia, anche se il salvataggio dei dati può essere già riuscito.
+
+Per chiudere usare **ESCI** o la **X**. Dopo l'accesso vengono controllate le aree con modifiche non salvate. Se non si vuole perderle, annullare la chiusura, tornare alla scheda e salvarla. Dalla pagina iniziale di accesso non compare l'avviso sulle modifiche delle schede.
+
+## 13. Problemi frequenti e controllo di fine lavoro
+
+### Non vedo le ultime modifiche al programma
+
+Chiudere SMZ e riaprire il collegamento della versione aggiornata. Verificare di non avere avviato una vecchia copia da un'altra cartella. Se manca ancora la modifica, applicare l'aggiornamento previsto per quel PC.
+
+### Non trovo un servizio
+
+Verificare i filtri **Localita**, **N. servizio** e **Periodo**. **Reimposta** torna al mese corrente: per servizi più vecchi selezionare il mese, il giorno o l'intervallo corretto. Nel registro immersioni controllare anche le date **Dal–Al**, che hanno precedenza sul mese.
+
+### Una modifica alle ore non compare nel mese
+
+Riaprire il servizio e verificare il valore della singola persona e immersione. Controllare poi mese, filtri e stato della chiusura. Se il mese è chiuso, gli importi salvati cambiano soltanto con **Rigenera chiusura**, da usare dopo aver conservato una copia dei dati precedenti.
+
+### Il backup esterno non è aggiornato
+
+Collegare il supporto, controllare la destinazione configurata e premere **Crea backup esterno**. Verificare data ed esito del nuovo file, non soltanto che la cartella esista.
+
+### Dopo il ripristino non riconosce il mio account
+
+Il database ripristinato comprende gli account di quel backup. Usare le credenziali valide su quell'archivio; in caso di password dimenticata rivolgersi a un amministratore. Non creare un archivio fittizio per aggirare l'accesso ai dati reali.
+
+### Il programma non trova il database
+
+Controllare che la cartella o il supporto configurato siano disponibili. Conservare il messaggio e **installazione.json** e verificare il percorso con l'assistenza. Non cancellare il database e non scegliere un archivio vuoto come sostituto.
+
+### Controllo di fine lavoro
+
+1. Salvare le schede e i servizi modificati e controllare gli esiti.
+2. Verificare periodo e nominativi nei prospetti da stampare o esportare.
+3. Creare o controllare la copia esterna aggiornata.
+4. Conservare documenti e backup nel supporto previsto, ricordando che contengono dati personali.
+5. Chiudere SMZ soltanto dopo aver risolto le modifiche non salvate.

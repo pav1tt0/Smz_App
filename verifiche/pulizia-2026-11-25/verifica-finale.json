@@ -1,0 +1,16 @@
+{
+  "Database": "C:\\Users\\LENOVO\\Desktop\\SMZ\\Dati\\smz-conta.db",
+  "DatabaseSHA256": "8B99B9DCD8513D28CA260741A23AD267D601ADD1D78BBBECD3B4850F3DA17EA6",
+  "Persone": 21,
+  "Servizi": 18,
+  "TabelleInvariate": 32,
+  "PerIdTurturiello": 234473,
+  "Integrita": "ok",
+  "VecchioProfiloEliminato": true,
+  "ArchiviDatiRimasti": [
+    "Dati\\smz-conta.db",
+    "Dati\\Backups\\Local\\smz-backup-2026-11-25_234406.smzbak"
+  ],
+  "Build": "Debug completata",
+  "DistribuzioneInvariata": true
+}

@@ -60,7 +60,16 @@ operatori ordinati per qualifica e, a parita, per decorrenza piu anziana.
 Il fumetto dei servizi include il responsabile del servizio.
 Predisposto il Libretto del sommozzatore con anagrafica, storico immersioni
 e stampa in bozza, da adattare successivamente al modello cartaceo.
-La dashboard mantiene la disposizione attuale; le proposte grafiche non sono incluse.
+
+DASHBOARD E CALENDARIO DEL 16 NOVEMBRE 2026
+Incluse le sei card aggiornate, il riquadro visite e il calendario reparto.
+Il calendario funziona offline: seleziona il giorno e premi + Nuovo evento.
+Fai clic su un evento per modificarlo, eliminarlo o completare una scadenza.
+Gli eventi restano salvati nello stesso database e sono inclusi nei backup.
+Le visite mediche mantengono i conteggi esistenti e non generano eventi automatici.
+L'aggiornamento aggiunge soltanto la tabella del calendario: i dati, gli account
+e le password gia presenti rimangono disponibili. Quando l'installatore propone
+il database gia in uso, scegliere SI per conservarlo.
 
 USO
 A-, percentuale e A+ regolano la dimensione dell'interfaccia dal 70% al 150%.

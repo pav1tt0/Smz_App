@@ -1,12 +1,14 @@
 # Procedura backup e cambio PC SMZ
 
+Aggiornata al 18 novembre 2026; per la guida completa vedere il manuale utente corrente.
+
 Questa procedura serve agli operatori che usano SMZ senza competenze tecniche.
 
 ## Regola principale
 
 Non affidarsi solo al PC dove gira il programma.
 
-Il programma salva i dati in automatico sul PC, ma per proteggersi da guasto, furto, formattazione o cambio computer bisogna configurare anche una cartella di backup esterno.
+Salvare le schede e i servizi con il comando Salva. Il programma crea anche copie di sicurezza dopo le principali operazioni, ma per proteggersi da guasto, furto, formattazione o cambio computer bisogna configurare una cartella di backup esterno.
 
 Cartelle consigliate:
 
@@ -18,10 +20,17 @@ Cartelle consigliate:
 ## Prima configurazione
 
 1. Aprire SMZ.
-2. Andare in `Stampe e report`.
-3. Nel riquadro `Backup dati`, premere `Configura cartella esterna`.
-4. Scegliere la chiavetta, disco, cartella di rete o cartella sincronizzata.
-5. Il programma crea subito un primo backup esterno.
+2. Andare in `Backup e archivio`.
+3. Nel riquadro `Backup dati`, premere `Scegli dispositivo esterno`.
+4. Scegliere la chiavetta o il disco nel selettore `Dispositivo`, che mostra nome e lettera dell'unità. Se è stato appena collegato, premere `Aggiorna`.
+5. Verificare la cartella proposta oppure usare `Sfoglia...` per sceglierne una diversa, anche di rete o sincronizzata.
+6. Premere `Usa cartella e crea backup`: il programma crea il primo backup e memorizza la destinazione solo se l'operazione riesce.
+
+Per spostare la destinazione dei backup locali usare `Cambia cartella locale`.
+La scelta vale anche per i backup automatici e viene ricordata alla riapertura.
+Le copie precedenti restano nella loro cartella; non vengono spostate o eliminate
+dal cambio di destinazione. Se non si sceglie un percorso diverso, resta in uso
+la cartella locale già prevista da SMZ.
 
 Dopo questa configurazione, ogni salvataggio importante crea:
 
@@ -34,6 +43,7 @@ Una volta a settimana controllare nel riquadro `Backup dati`:
 
 - `Ultimo backup locale`
 - `Ultimo backup esterno`
+- `Cartella locale`
 - `Cartella esterna`
 
 Se il backup esterno non e aggiornato, collegare il supporto esterno o verificare che la cartella sia raggiungibile, poi premere `Crea backup esterno`.
@@ -43,7 +53,7 @@ Se il backup esterno non e aggiornato, collegare il supporto esterno o verificar
 Sul vecchio PC:
 
 1. Aprire SMZ.
-2. Andare in `Stampe e report`.
+2. Andare in `Backup e archivio`.
 3. Premere `Crea backup esterno`.
 4. Verificare che il file `.smzbak` sia presente nella cartella esterna.
 
@@ -68,8 +78,25 @@ Il file `.smzbak` contiene:
 - abilitazioni e visite mediche
 - servizi e immersioni
 - contabilita ed elaborazioni mensili
+- eventi del calendario reparto
 - cataloghi e tariffe
+- account e password memorizzate nel database
 - export gia prodotti, se presenti nella cartella export dell'app
+
+I documenti salvati in altre cartelle non sono inclusi automaticamente. Verificare e riconfigurare la destinazione dei backup esterni sul nuovo PC.
+
+## Aggiornare i dati di un PC dove SMZ e gia presente
+
+1. Salvare il lavoro e creare un backup `.smzbak` sul PC con i dati aggiornati.
+2. Trasferire il file sul PC di destinazione.
+3. Aprire `Backup e archivio` e premere `Ripristina da backup`.
+4. Selezionare il file e confermare dopo averne controllato data e provenienza.
+5. Il programma crea una copia di sicurezza dell'archivio corrente e applica il backup.
+6. Riaprire o accedere nuovamente e verificare personale, ultimi servizi e contabilita.
+
+Il ripristino sostituisce l'archivio locale: non unisce due database e non sincronizza automaticamente i PC. Il PC del lavoro resta l'archivio principale.
+
+L'eseguibile di aggiornamento cambia invece il programma conservando i dati gia configurati. Le due operazioni sono distinte. La guida completa aggiornata e in [MANUALE_UTENTE_SMZ.md](MANUALE_UTENTE_SMZ.md).
 
 ## Regola pratica
 

@@ -1312,6 +1312,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(BackupLocaleSintesi));
         OnPropertyChanged(nameof(BackupEsternoSintesi));
         OnPropertyChanged(nameof(BackupCartellaEsterna));
+        OnPropertyChanged(nameof(BackupCartellaLocale));
         OnPropertyChanged(nameof(BackupDescrizione));
     }
 

@@ -1,6 +1,7 @@
 <UserControl x:Class="SMZ.Conta.App.Views.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:models="clr-namespace:SMZ.Conta.App.Models"
              xmlns:infra="clr-namespace:SMZ.Conta.App.Infrastructure">
                     <Grid Margin="6">
                         <Grid.RowDefinitions>
@@ -380,7 +381,13 @@
                                     <Button Content="{Binding SelectedAccessUserActionLabel}"
                                             Command="{Binding ToggleAccessUserCommand}"
                                             Style="{DynamicResource SecondaryButtonStyle}" />
-                                    <Button Content="{Binding SelectedAccessUserRoleActionLabel}"
+                                    <ComboBox SelectedValue="{Binding AccessRoleToAssign}" SelectedValuePath="Tag"
+                                              MinWidth="170" Margin="8,0" VerticalAlignment="Center">
+                                        <ComboBoxItem Content="Utente base" Tag="{x:Static models:AccessRole.Base}" />
+                                        <ComboBoxItem Content="Utente avanzato" Tag="{x:Static models:AccessRole.Advanced}" />
+                                        <ComboBoxItem Content="Admin" Tag="{x:Static models:AccessRole.Administrator}" />
+                                    </ComboBox>
+                                    <Button Content="Applica profilo"
                                             Command="{Binding ToggleAccessRoleCommand}"
                                             Style="{DynamicResource SecondaryButtonStyle}" />
                                 </WrapPanel>

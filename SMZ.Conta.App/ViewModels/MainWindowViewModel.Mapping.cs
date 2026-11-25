@@ -714,6 +714,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private Personale BuildModelFromEditor()
     {
+        PersonaleIdentityService.ValidateNames(Cognome, Nome);
         if (string.IsNullOrWhiteSpace(Cognome))
         {
             throw new InvalidOperationException("Il cognome e obbligatorio.");
