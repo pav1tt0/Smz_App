@@ -16,8 +16,8 @@ public static class MonthlyFacsimilePrintService
         var top = Math.Max(20, (model.IsAssistenza ? 47.3 : 94.5) - (1122.5 - size.Height) / 2);
         var bottom = Math.Max(24, 75.6 - (1122.5 - size.Height) / 2);
         var bodyWidth = size.Width - left * 2;
-        var tableWidth = model.IsAssistenza ? bodyWidth : Math.Min(bodyWidth + 57, size.Width - 70);
-        var tableLeft = model.IsAssistenza ? left : left - 21;
+        var tableWidth = Math.Min(bodyWidth + 57, size.Width - 70);
+        var tableLeft = left - 21;
         var document = new FixedDocument();
         document.DocumentPaginator.PageSize = size;
         StackPanel page = null!;
@@ -44,7 +44,7 @@ public static class MonthlyFacsimilePrintService
                 intro.Margin = new Thickness(left - tableLeft, 0, 0, 32);
                 Add(intro);
             }
-            Add(BuildRow(model, model.Headers, tableWidth, true));
+            Add(BuildRow(model.Headers, tableWidth, true));
         }
         void Add(FrameworkElement element)
         {
@@ -60,7 +60,7 @@ public static class MonthlyFacsimilePrintService
         NewPage(true);
         for (var i = 0; i < model.Rows.Count; i++)
         {
-            var row = BuildRow(model, model.Rows[i], tableWidth, false);
+            var row = BuildRow(model.Rows[i], tableWidth, false);
             row.Measure(new Size(tableWidth, double.PositiveInfinity));
             var reserve = i == model.Rows.Count - 1 ? footerHeight : 0;
             if (used + row.DesiredSize.Height + reserve > available)
@@ -69,15 +69,6 @@ public static class MonthlyFacsimilePrintService
                 throw new InvalidOperationException("Una riga del riepilogo supera la pagina A4. Ridurre le descrizioni prima della stampa.");
             Add(row);
         }
-        // Preserve the five-line assistance form when the month contains fewer people.
-        if (model.IsAssistenza)
-            for (var i = model.Rows.Count; i < 5; i++)
-            {
-                var blank = BuildRow(model, ["", "", "", ""], tableWidth, false);
-                blank.Measure(new Size(tableWidth, double.PositiveInfinity));
-                if (used + blank.DesiredSize.Height + footerHeight > available) break;
-                Add(blank);
-            }
         Add(footer);
         foreach (var content in document.Pages)
         {
@@ -131,15 +122,15 @@ public static class MonthlyFacsimilePrintService
         return panel;
     }
 
-    private static Grid BuildRow(MonthlyFacsimile model, string[] values, double width, bool header)
+    private static Grid BuildRow(string[] values, double width, bool header)
     {
-        double[] proportions = model.IsAssistenza ? [3014, 3235, 1547, 1832] : [1217, 2357, 5544, 1373];
-        var row = new Grid { Width = width, MinHeight = header ? 59 : model.IsAssistenza ? 21 : 29 };
+        double[] proportions = [1217, 2357, 5544, 1373];
+        var row = new Grid { Width = width, MinHeight = header ? 59 : 29 };
         var total = proportions.Sum();
         for (var i = 0; i < values.Length; i++)
         {
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width * proportions[i] / total) });
-            var content = Text(values[i], model.IsAssistenza ? 14.67 : 16, header || i == 3 ? TextAlignment.Center : TextAlignment.Left, header);
+            var content = Text(values[i], 16, header || i == 3 ? TextAlignment.Center : TextAlignment.Left, header);
             content.VerticalAlignment = VerticalAlignment.Center;
             var cell = new Border
             {

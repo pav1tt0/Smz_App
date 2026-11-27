@@ -19,7 +19,8 @@ public sealed partial class PersonaleRepository
                    COALESCE(p.Qualifica, '') AS Qualifica,
                    COALESCE(p.RuoloSanitario, '') AS RuoloSanitario,
                    COUNT(DISTINCT s.DataServizio) AS GiornateImpiego,
-                   MAX(s.DataServizio) AS UltimaDataServizio
+                   MAX(s.DataServizio) AS UltimaDataServizio,
+                   p.DataDecorrenzaQualifica
             FROM ServizioPartecipanti sp
             INNER JOIN ServiziGiornalieri s ON s.ServizioGiornalieroId = sp.ServizioGiornalieroId
             INNER JOIN Personale p ON p.PerId = sp.PerId
@@ -47,11 +48,12 @@ public sealed partial class PersonaleRepository
                 RuoloSanitario = reader.GetString(4),
                 GiornateImpiego = reader.GetInt32(5),
                 UltimaDataServizio = ParseDbDate(reader, 6),
+                DataDecorrenzaQualifica = ParseDbDate(reader, 7),
             });
         }
 
-        return items.OrderBy(item => QualificaFormatter.GetChiaveOrdinamento(item.Qualifica, isSanitario: true, ruoloSanitario: item.RuoloSanitario))
-            .ThenBy(item => item.Cognome).ThenBy(item => item.Nome).ToList();
+        return items.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo,
+            item => item.DataDecorrenzaQualifica, _ => true, item => item.RuoloSanitario).ToList();
     }
 
     private static List<ContabilitaSmzSummary> GetContabilitaSmzImmersioni(
@@ -75,7 +77,8 @@ public sealed partial class PersonaleRepository
                    SUM(OreAdd) AS OreAdd,
                    SUM(OreSper) AS OreSper,
                    SUM(OreCi) AS OreCi,
-                   SUM(Importo) AS Importo
+                   SUM(Importo) AS Importo,
+                   MAX(DataDecorrenzaQualifica) AS DataDecorrenzaQualifica
             FROM (
                 SELECT p.PerId,
                        s.DataServizio,
@@ -92,7 +95,8 @@ public sealed partial class PersonaleRepository
                        CASE WHEN cco.Codice = 'CI' THEN COALESCE(spi.OreImmersione, 0) ELSE 0 END AS OreCi,
                        COALESCE(rci.Tariffa, 0) * COALESCE(spi.OreImmersione, 0) AS Importo,
                        tio.Ordine AS ApparatoOrdine,
-                       fp.Ordine AS FasciaOrdine
+                       fp.Ordine AS FasciaOrdine,
+                       p.DataDecorrenzaQualifica
                 FROM ServizioPartecipantiImmersioni spi
                 INNER JOIN ServizioPartecipanti sp ON sp.ServizioPartecipanteId = spi.ServizioPartecipanteId
                 INNER JOIN ServiziGiornalieri s ON s.ServizioGiornalieroId = sp.ServizioGiornalieroId
@@ -126,7 +130,8 @@ public sealed partial class PersonaleRepository
                        CASE WHEN cco.Codice = 'CI' THEN COALESCE(sei.OreImmersione, 0) ELSE 0 END AS OreCi,
                        COALESCE(rci.Tariffa, 0) * COALESCE(sei.OreImmersione, 0) AS Importo,
                        tio.Ordine AS ApparatoOrdine,
-                       fp.Ordine AS FasciaOrdine
+                       fp.Ordine AS FasciaOrdine,
+                       NULL AS DataDecorrenzaQualifica
                 FROM ServizioOperatoriSubEsterniImmersioni sei
                 INNER JOIN ServizioImmersioni si ON si.ServizioImmersioneId = sei.ServizioImmersioneId
                 INNER JOIN ServizioOperatoriSubEsterni soe ON soe.ServizioOperatoreSubEsternoId = sei.ServizioOperatoreSubEsternoId
@@ -169,11 +174,11 @@ public sealed partial class PersonaleRepository
                 OreSper = Convert.ToDecimal(reader.GetValue(11)),
                 OreCi = Convert.ToDecimal(reader.GetValue(12)),
                 Importo = Convert.ToDecimal(reader.GetValue(13)),
+                DataDecorrenzaQualifica = ParseDbDate(reader, 14),
             });
         }
 
-        return items.OrderBy(item => QualificaFormatter.GetChiaveOrdinamento(item.Qualifica))
-            .ThenBy(item => item.Cognome).ThenBy(item => item.Nome)
+        return items.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica)
             .ThenBy(item => item.DataServizio).ThenBy(item => item.NumeroOrdineServizio).ToList();
     }
 
@@ -308,8 +313,7 @@ public sealed partial class PersonaleRepository
             });
         }
 
-        return items.OrderBy(item => QualificaFormatter.GetChiaveOrdinamento(item.Qualifica, item.DataDecorrenzaQualifica))
-            .ThenBy(item => item.Cognome).ThenBy(item => item.Nome)
+        return items.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica)
             .ThenBy(item => item.DataServizio).ThenBy(item => item.NumeroImmersione).ToList();
     }
 
@@ -353,8 +357,7 @@ public sealed partial class PersonaleRepository
             });
         }
 
-        return items.OrderBy(item => QualificaFormatter.GetChiaveOrdinamento(item.Qualifica))
-            .ThenBy(item => item.Nominativo).ToList();
+        return items.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo).ToList();
     }
 
     private static List<IndennitaFuoriSedeSummary> GetIndennitaFuoriSede(
@@ -369,13 +372,15 @@ public sealed partial class PersonaleRepository
                    Cognome,
                    Nome,
                    Qualifica,
-                   GROUP_CONCAT(DataServizio, ';') AS DateServizio
+                   GROUP_CONCAT(DataServizio, ';') AS DateServizio,
+                   DataDecorrenzaQualifica
             FROM (
                 SELECT DISTINCT p.PerId,
                        p.Cognome,
                        p.Nome,
                        COALESCE(p.Qualifica, '') AS Qualifica,
-                       s.DataServizio
+                       s.DataServizio,
+                       p.DataDecorrenzaQualifica
                 FROM ServizioPartecipanti sp
                 INNER JOIN ServiziGiornalieri s ON s.ServizioGiornalieroId = sp.ServizioGiornalieroId
                 INNER JOIN Personale p ON p.PerId = sp.PerId
@@ -402,6 +407,7 @@ public sealed partial class PersonaleRepository
                 Cognome = reader.GetString(1),
                 Nome = reader.GetString(2),
                 Qualifica = reader.GetString(3),
+                DataDecorrenzaQualifica = ParseDbDate(reader, 5),
                 DateServizio = reader.IsDBNull(4)
                     ? []
                     : reader.GetString(4)
@@ -411,8 +417,7 @@ public sealed partial class PersonaleRepository
             });
         }
 
-        return items.OrderBy(item => QualificaFormatter.GetChiaveOrdinamento(item.Qualifica))
-            .ThenBy(item => item.Cognome).ThenBy(item => item.Nome).ToList();
+        return items.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica).ToList();
     }
 
     private static List<ReportPersonaleMensileRiga> GetReportPersonaleServizi(
@@ -432,7 +437,8 @@ public sealed partial class PersonaleRepository
                    COALESCE(go.Descrizione, '') AS GruppoOperativo,
                    COALESCE(ro.Descrizione, '') AS RuoloOperativo,
                    COALESCE(lo.Descrizione, '') AS Localita,
-                   COALESCE(sc.Descrizione, '') AS ScopoImmersione
+                   COALESCE(sc.Descrizione, '') AS ScopoImmersione,
+                   p.DataDecorrenzaQualifica
             FROM ServizioPartecipanti sp
             INNER JOIN ServiziGiornalieri s ON s.ServizioGiornalieroId = sp.ServizioGiornalieroId
             INNER JOIN Personale p ON p.PerId = sp.PerId
@@ -443,11 +449,11 @@ public sealed partial class PersonaleRepository
             WHERE sp.Presente = 1
               AND s.DataServizio >= $dataInizio
               AND s.DataServizio <= $dataFine
-              AND NOT EXISTS (
+              AND (TRIM(COALESCE(p.ProfiloPersonale, '')) NOT IN ('Operatore Subacqueo', 'SMZ operativo') OR NOT EXISTS (
                   SELECT 1
                   FROM ServizioPartecipantiImmersioni spi
                   WHERE spi.ServizioPartecipanteId = sp.ServizioPartecipanteId
-              )
+              ))
             ORDER BY s.DataServizio, COALESCE(s.NumeroOrdineServizio, ''), p.Cognome, p.Nome;
             """;
         command.Parameters.AddWithValue("$dataInizio", dataInizio.ToString("yyyy-MM-dd"));
@@ -476,6 +482,7 @@ public sealed partial class PersonaleRepository
                         : $"{gruppo} | {ruolo}",
                 Localita = reader.GetString(8),
                 ScopoImmersione = reader.GetString(9),
+                DataDecorrenzaQualifica = ParseDbDate(reader, 10),
             });
         }
 
@@ -487,6 +494,7 @@ public sealed partial class PersonaleRepository
         DateOnly dataInizio,
         DateOnly dataFine)
     {
+        var sanitari = GetSanitariPerNominativo(connection);
         using var command = connection.CreateCommand();
         command.CommandText =
             """
@@ -516,7 +524,7 @@ public sealed partial class PersonaleRepository
 
         while (reader.Read())
         {
-            items.Add(new ReportPersonaleMensileRiga
+            var riga = new ReportPersonaleMensileRiga
             {
                 ServizioGiornalieroId = reader.GetInt64(0),
                 DataServizio = DateOnly.Parse(reader.GetString(1)),
@@ -524,10 +532,20 @@ public sealed partial class PersonaleRepository
                 Qualifica = reader.GetString(3),
                 Nominativo = reader.GetString(4),
                 TipoRiga = "Supporto",
+                OriginePersona = OriginePersonaReport.Supporto,
                 GruppoRuolo = reader.GetString(5),
                 Localita = reader.GetString(6),
                 ScopoImmersione = reader.GetString(7),
-            });
+            };
+            if (sanitari.GetValueOrDefault(NormalizzaNominativoAssistenza(riga.Nominativo)) is { } persona)
+            {
+                riga.PerId = persona.PerId;
+                riga.Nominativo = persona.NominativoCompleto;
+                riga.Qualifica = persona.Qualifica;
+                riga.DataDecorrenzaQualifica = persona.DataDecorrenzaQualifica;
+                riga.OriginePersona = OriginePersonaReport.Interno;
+            }
+            items.Add(riga);
         }
 
         return items;

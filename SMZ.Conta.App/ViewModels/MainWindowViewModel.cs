@@ -340,7 +340,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ]);
         ReportPersonaleMesiDisponibili = new ObservableCollection<ContabilitaMeseItem>(
         [
-            new ContabilitaMeseItem { NumeroMese = 0, Descrizione = "Tutto l'anno" },
             ..ContabilitaMesiDisponibili,
         ]);
         ContabilitaAnniDisponibili = new ObservableCollection<int>();
@@ -395,6 +394,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         CaricaServiziSalvati();
         CaricaContabilitaMensile();
         CaricaRegistroImmersioniMensile();
+        CaricaReportPersonaleMensile();
         AggiornaScadenziario();
         NuovoPersonale();
         AggiornaStatoBackup();
@@ -799,12 +799,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             if (SetProperty(ref _reportPersonaleMeseSelezionato, value))
             {
-                OnPropertyChanged(nameof(ReportPersonalePeriodoTitolo));
-
-                if (_contabilitaSelezionePronta)
-                {
-                    CaricaReportPersonaleMensile();
-                }
+                AggiornaPeriodoReportPersonale();
             }
         }
     }
@@ -1352,13 +1347,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
             ? $"Registro immersioni dal {inizio:dd/MM/yyyy} al {fine:dd/MM/yyyy}"
             : errore;
 
-    public string ReportPersonalePeriodoTitolo =>
-        ReportPersonaleMeseSelezionato is null || ReportPersonaleMeseSelezionato.NumeroMese == 0
-            ? $"Report personale {ContabilitaAnnoEffettivo}"
-            : $"Report personale {ReportPersonaleMeseSelezionato.Descrizione} {ContabilitaAnnoEffettivo}";
-
     public string ReportPersonaleStato =>
-        _reportPersonaleSource.Count == 0
+        !TryGetPeriodoReportPersonale(out _, out _, out var errore) ? errore
+        : _reportPersonaleSource.Count == 0
             ? "Nessun servizio o immersione registrato per il personale nel periodo selezionato."
             : HasFiltriReportPersonaleAttivi
                 ? $"{ReportPersonaleItems.Count} righe visualizzate su {_reportPersonaleSource.Count} nel periodo selezionato."
@@ -1366,14 +1357,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public int ReportPersonaleTotaleRighe => ReportPersonaleItems.Count;
 
-    public int ReportPersonaleTotalePersone => ReportPersonaleItems
-        .Select(item => item.PerId?.ToString() ?? item.Nominativo)
-        .Where(item => !string.IsNullOrWhiteSpace(item))
-        .Distinct(StringComparer.CurrentCultureIgnoreCase)
-        .Count();
+    public int ReportPersonaleTotalePersone => ReportPersonaleRiepilogoItems.Count;
 
     public int ReportPersonaleTotaleImmersioni => ReportPersonaleItems
-        .Count(item => string.Equals(item.TipoRiga, "Immersione", StringComparison.OrdinalIgnoreCase));
+        .Where(item => item.IsImmersione).Select(item => item.ChiaveImmersione).Distinct().Count();
 
     public decimal ReportPersonaleTotaleOre => ReportPersonaleItems.Sum(item => item.OreImmersione);
 

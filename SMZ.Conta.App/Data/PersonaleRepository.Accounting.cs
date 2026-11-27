@@ -50,17 +50,22 @@ public sealed partial class PersonaleRepository
 
     public List<ReportPersonaleMensileRiga> GetReportPersonale(DateOnly dataInizio, DateOnly dataFine)
     {
+        if (dataInizio > dataFine) throw new ArgumentException("Intervallo date non valido.");
         using var connection = OpenConnection();
 
         var righe = GetRegistroImmersioniMensile(connection, dataInizio, dataFine)
             .Select(item => new ReportPersonaleMensileRiga
             {
                 ServizioGiornalieroId = item.ServizioGiornalieroId,
+                ServizioImmersioneId = item.ServizioImmersioneId,
+                OriginePersona = item.OperatoreEsterno ? OriginePersonaReport.Esterno : OriginePersonaReport.Interno,
                 DataServizio = item.DataServizio,
                 NumeroOrdineServizio = item.NumeroOrdineServizio,
                 PerId = item.PerId,
                 Qualifica = item.Qualifica,
-                Nominativo = item.Nominativo,
+                DataDecorrenzaQualifica = item.DataDecorrenzaQualifica,
+                Nominativo = item.OperatoreEsterno ? item.Cognome : item.Nominativo,
+                Reparto = item.OperatoreEsterno ? item.Nome : string.Empty,
                 TipoRiga = "Immersione",
                 Localita = item.Localita,
                 ScopoImmersione = item.ScopoImmersione,
@@ -72,11 +77,17 @@ public sealed partial class PersonaleRepository
             .ToList();
 
         righe.AddRange(GetReportPersonaleServizi(connection, dataInizio, dataFine));
+        righe.AddRange(GetReportPersonaleEsterniServizi(connection, dataInizio, dataFine));
         righe.AddRange(GetReportPersonaleSupporti(connection, dataInizio, dataFine));
 
+        // A sanitary worker may also have a legacy free-text support entry for the same service.
+        var impieghiInterni = righe.Where(riga => riga.OriginePersona == OriginePersonaReport.Interno && riga.TipoRiga != "Supporto")
+            .Select(riga => (riga.ChiavePersona, riga.ServizioGiornalieroId)).ToHashSet();
+        righe.RemoveAll(riga => riga.OriginePersona == OriginePersonaReport.Interno && riga.TipoRiga == "Supporto"
+            && !impieghiInterni.Add((riga.ChiavePersona, riga.ServizioGiornalieroId)));
+
         return righe
-            .OrderBy(item => QualificaFormatter.GetChiaveOrdinamento(item.Qualifica))
-            .ThenBy(item => item.Nominativo)
+            .OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica)
             .ThenBy(item => item.DataServizio)
             .ThenBy(item => item.NumeroOrdineServizio)
             .ThenBy(item => item.TipoRiga)
@@ -217,6 +228,7 @@ public sealed partial class PersonaleRepository
             }
         }
 
+        CompletaDecorrenzeSnapshot(connection, snapshot);
         return snapshot;
     }
 

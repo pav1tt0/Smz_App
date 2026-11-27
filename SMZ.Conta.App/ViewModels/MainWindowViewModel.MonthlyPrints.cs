@@ -10,7 +10,11 @@ namespace SMZ.Conta.App.ViewModels;
 
 public sealed partial class MainWindowViewModel
 {
-    public IReadOnlyList<AssistenzaSmzRiepilogo> AssistenzaMensileItems => BuildAssistenzaSmzRows();
+    private IReadOnlyList<AssistenzaSmzRiepilogo> _assistenzaMensileItems = [];
+    public IReadOnlyList<AssistenzaSmzRiepilogo> AssistenzaMensileItems => _assistenzaMensileItems;
+    public string AssistenzaMensileStato => AssistenzaMensileItems.Count == 0
+        ? "Nessuna Assistenza SMZ presente nel periodo selezionato."
+        : $"{AssistenzaMensileItems.Count} nominativi di Assistenza SMZ con {AssistenzaMensileItems.Sum(item => item.GiornateImpiego)} giornate utili.";
     public RelayCommand PrintAssistenzaSmzMensileCommand { get; private set; } = null!;
     public RelayCommand PrintIndennitaFuoriSedeMensileCommand { get; private set; } = null!;
 
@@ -22,7 +26,7 @@ public sealed partial class MainWindowViewModel
             () => StampaRiepilogoMensile(BuildFuoriSedeFacsimile, "Indennità fuori sede"), () => CanManageOperations);
     }
 
-    private MonthlyFacsimile BuildAssistenzaFacsimile() => MonthlyFacsimile.Assistenza(ContabilitaPeriodoTitolo, BuildAssistenzaSmzRows());
+    private MonthlyFacsimile BuildAssistenzaFacsimile() => MonthlyFacsimile.Assistenza(ContabilitaPeriodoTitolo, AssistenzaMensileItems);
     private MonthlyFacsimile BuildFuoriSedeFacsimile() => MonthlyFacsimile.FuoriSede(ContabilitaPeriodoTitolo, IndennitaFuoriSedeItems);
     private FixedDocument BuildAssistenzaMensilePrintDocument() => MonthlyFacsimilePrintService.Build(BuildAssistenzaFacsimile());
     private FixedDocument BuildFuoriSedeMensilePrintDocument() => MonthlyFacsimilePrintService.Build(BuildFuoriSedeFacsimile());

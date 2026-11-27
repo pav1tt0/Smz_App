@@ -58,6 +58,8 @@ internal static partial class Program
             Run("salvataggio e lettura servizio con immersione", TestSalvataggioELetturaServizio);
             Run("ore effettive nell'elenco servizi", TestOreImmersioneEffettive);
             Run("servizi del mese e intervalli inclusivi senza limiti", TestPeriodiServizi);
+            Run("Altri report: periodo indipendente, intervalli e modalita visibili", TestPeriodiAltriReport);
+            Run("Altri report: riepilogo operatori e conteggi distinti", TestRiepilogoAltriReport);
             Run("registro A4 con una scheda per immersione", TestRegistroA4PerImmersione);
             Run("registro ordinato per qualifica e decorrenza anche in stampa", TestOrdineRegistroDecorrenza);
             Run("libretto storico personale separato dagli esterni", TestLibrettoSommozzatore);
@@ -77,6 +79,8 @@ internal static partial class Program
             Run("autenticazione e ruoli di accesso", TestAccessi);
             Run("tre livelli: migrazione account e permessi", TestTreLivelliAccesso);
             Run("riepiloghi mensili assistenza e fuori sede", TestRiepiloghiMensili);
+            Run("assistenza unificata: sanitario e supporto senza duplicati", TestAssistenzaUnificataSenzaDuplicati);
+            Run("assistenza unificata: omonimi con PerID distinti", TestAssistenzaOmonimiDistinti);
             Run("facsimili Word e stampe A4 con continuazioni", TestFacsimiliMensili);
             Run("ripristino backup sicuro", TestRipristinoBackupSicuro);
             Run("destinazioni backup persistenti e ripristino", TestDestinazioniBackup);
@@ -289,6 +293,12 @@ internal static partial class Program
         AssertEqual(10_000, QualificaFormatter.GetGerarchiaOrdine("Medico Capo", true), "Gerarchia sanitaria");
         AssertTrue(QualificaFormatter.GetGerarchiaOrdine("Primo Dirigente", false) < QualificaFormatter.GetGerarchiaOrdine("Vice Questore", false), "Gerarchia nuove qualifiche errata.");
         AssertTrue(QualificaFormatter.GetGerarchiaOrdine("Vice Questore", false) < QualificaFormatter.GetGerarchiaOrdine("Vice Questore Aggiunto", false), "Vice Questore fuori ordine.");
+        foreach (var entry in QualificaFormatter.Abbreviazioni)
+        {
+            AssertEqual(QualificaFormatter.GetChiaveOrdinamento(entry.Key), QualificaFormatter.GetChiaveOrdinamento(entry.Value), $"Sigla e qualifica con la stessa gerarchia: {entry.Key}");
+        }
+        AssertEqual(QualificaFormatter.GetChiaveOrdinamento("Assistente Capo"), QualificaFormatter.GetChiaveOrdinamento(" Ass. C. "), "Sigle anche con spazi");
+        AssertTrue(QualificaFormatter.GetChiaveOrdinamento("Medico") < QualificaFormatter.GetChiaveOrdinamento(null), "Qualifica assente in fondo anche dopo i sanitari");
 
         var viewModel = new MainWindowViewModel();
         foreach (var qualifica in viewModel.QualificheDisponibili)

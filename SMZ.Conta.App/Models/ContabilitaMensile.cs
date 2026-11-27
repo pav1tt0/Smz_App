@@ -9,6 +9,8 @@ public sealed class ContabilitaMeseItem
 
 public sealed class ContabilitaSanitarioSummary
 {
+    public DateOnly? DataDecorrenzaQualifica { get; set; }
+
     public int PerId { get; set; }
 
     public string Cognome { get; set; } = string.Empty;
@@ -67,6 +69,8 @@ public sealed class ContabilitaSupportoSummary
 
 public sealed class IndennitaFuoriSedeSummary
 {
+    public DateOnly? DataDecorrenzaQualifica { get; set; }
+
     public int PerId { get; set; }
 
     public string Cognome { get; set; } = string.Empty;
@@ -118,6 +122,8 @@ public sealed class ElaborazioneMensileInfo
 
 public sealed class ContabilitaSmzSummary
 {
+    public DateOnly? DataDecorrenzaQualifica { get; set; }
+
     public int PerId { get; set; }
 
     public DateOnly DataServizio { get; set; }

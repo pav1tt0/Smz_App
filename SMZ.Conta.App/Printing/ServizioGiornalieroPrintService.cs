@@ -144,7 +144,7 @@ public sealed class ServizioGiornalieroPrintService
                 FormatPersona(persona),
                 BuildMansione(servizio, partecipante.PerId, partecipante.RuoloOperativoId, ruoloById),
                 BuildApparati(servizio, partecipante.PerId, cataloghi),
-                GetPersonOrder(partecipante.PerId, persone)));
+                GetPersonOrder(partecipante.PerId, persone), persona.NominativoCompleto));
         }
 
         foreach (var operatore in servizio.OperatoriSubEsterni)
@@ -163,7 +163,7 @@ public sealed class ServizioGiornalieroPrintService
                 nominativo,
                 BuildMansioneEsterna(servizio, operatore.ServizioOperatoreSubEsternoId),
                 BuildApparatiEsterni(servizio, operatore.ServizioOperatoreSubEsternoId, cataloghi),
-                QualificaFormatter.GetChiaveOrdinamento(operatore.Qualifica)));
+                QualificaFormatter.GetChiaveOrdinamento(operatore.Qualifica), operatore.Nominativo));
         }
 
         foreach (var supporto in servizio.SupportiOccasionali.Where(item => item.Presente))
@@ -180,12 +180,12 @@ public sealed class ServizioGiornalieroPrintService
                 nominativo,
                 NormalizeMansione(supporto.Ruolo),
                 string.Empty,
-                QualificaFormatter.GetChiaveOrdinamento(supporto.Qualifica)));
+                QualificaFormatter.GetChiaveOrdinamento(supporto.Qualifica), supporto.Nominativo));
         }
 
         return rows
             .OrderBy(item => item.Ordine)
-            .ThenBy(item => item.Nominativo, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(item => item.NomeOrdinamento, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
     }
 
@@ -915,7 +915,8 @@ public sealed class ServizioGiornalieroPrintService
         string Nominativo,
         string Mansione,
         string Apparato,
-        long Ordine);
+        long Ordine,
+        string NomeOrdinamento);
 
     private sealed class ServiceDocumentPaginator(DocumentPaginator source, ServizioGiornaliero servizio) : DocumentPaginator
     {

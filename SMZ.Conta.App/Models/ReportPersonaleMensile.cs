@@ -1,7 +1,21 @@
 namespace SMZ.Conta.App.Models;
 
+public enum OriginePersonaReport { Interno, Esterno, Supporto }
+
+public readonly record struct ChiavePersonaReport(OriginePersonaReport Origine, int? PerId, string Nominativo, string Reparto);
+
+public readonly record struct ChiaveImmersioneReport(long ServizioId, long? ImmersioneId, int? Numero);
+
 public sealed class ReportPersonaleMensileRiga
 {
+    public OriginePersonaReport OriginePersona { get; set; }
+
+    public string Reparto { get; set; } = string.Empty;
+
+    public long? ServizioImmersioneId { get; set; }
+
+    public DateOnly? DataDecorrenzaQualifica { get; set; }
+
     public long ServizioGiornalieroId { get; set; }
 
     public DateOnly DataServizio { get; set; }
@@ -29,6 +43,27 @@ public sealed class ReportPersonaleMensileRiga
     public int? ProfonditaMetri { get; set; }
 
     public decimal OreImmersione { get; set; }
+
+    public bool IsImmersione => string.Equals(TipoRiga, "Immersione", StringComparison.OrdinalIgnoreCase);
+
+    public ChiaveImmersioneReport ChiaveImmersione => new(ServizioGiornalieroId, ServizioImmersioneId, NumeroImmersione);
+
+    public ChiavePersonaReport ChiavePersona
+    {
+        get
+        {
+            var identificato = OriginePersona != OriginePersonaReport.Supporto && PerId is > 0;
+            return new(OriginePersona, identificato ? PerId : null,
+                identificato ? "" : NormalizzaIdentita(Nominativo),
+                !identificato && OriginePersona == OriginePersonaReport.Esterno ? NormalizzaIdentita(Reparto) : "");
+        }
+    }
+
+    public string TipoPersonaleDescrizione => OriginePersona == OriginePersonaReport.Esterno && !string.IsNullOrWhiteSpace(Reparto)
+        ? $"Esterno | {Reparto}" : OriginePersona.ToString();
+
+    private static string NormalizzaIdentita(string value) => string.Join(" ", value.Split((char[]?)null,
+        StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
 
     public string DataServizioDescrizione => DataServizio.ToString("dd/MM/yyyy");
 

@@ -48,6 +48,10 @@ internal static partial class Program
         commissario.DataDecorrenzaQualifica = new DateOnly(1900, 1, 1);
         foreach (var persona in new[] { agente, capoRecente, capoAnziano, commissario }) repository.SavePersonale(persona, true);
         var expected = "303,302,304,301";
+        var access = new AccessService();
+        access.CreateFirstAdministrator(303, "OrdineAdmin!2026");
+        foreach (var perId in new[] { 301, 302, 304 }) access.CreateUser(303, perId, AccessRole.Advanced, "OrdineUtente!2026");
+        AssertEqual(expected, string.Join(",", access.GetUsers().Select(item => item.PerId)), "Utenti amministrativi in ordine di qualifica e decorrenza");
         AssertEqual(expected, string.Join(",", repository.SearchPersonale("", null, null).Select(item => item.PerId)), "Ordine anagrafica");
         var vm = new MainWindowViewModel();
         AssertEqual(expected, string.Join(",", vm.ServizioPartecipantiBozza.Select(item => item.PerId)), "Ordine personale servizio");
@@ -65,11 +69,61 @@ internal static partial class Program
             row.CategoriaContabileOre = vm.CategorieContabiliOreCatalogo.Single(item => item.Codice == "ORD");
         }
         repository.SaveServizioGiornaliero(LeggiBozzaServizio(vm));
-        AssertEqual("302,303,304,301", string.Join(",", repository.GetContabilitaGiornateImpiego(2026, 7).SmzImmersioni.Select(item => item.PerId)), "Ordine contabilita per qualifica e nome");
+        AssertEqual(expected, string.Join(",", repository.GetContabilitaGiornateImpiego(2026, 7).SmzImmersioni.Select(item => item.PerId)), "Ordine contabilita per qualifica, decorrenza e nome");
         AssertEqual("303,302,304,301", string.Join(",", repository.GetRegistroImmersioniMensile(2026, 7).Select(item => item.PerId)), "Ordine registro per qualifica e decorrenza");
-        AssertEqual("302,303,304,301", string.Join(",", repository.GetIndennitaFuoriSedeMensile(2026, 7).Select(item => item.PerId)), "Ordine indennita per qualifica e nome");
-        AssertEqual("302,303,304,301", string.Join(",", repository.GetReportPersonaleMensile(2026, 7).Select(item => item.PerId).Distinct()), "Ordine report per qualifica e nome");
+        AssertEqual(expected, string.Join(",", repository.GetIndennitaFuoriSedeMensile(2026, 7).Select(item => item.PerId)), "Ordine indennita per qualifica, decorrenza e nome");
+        AssertEqual(expected, string.Join(",", repository.GetReportPersonaleMensile(2026, 7).Select(item => item.PerId).Distinct()), "Ordine report per qualifica, decorrenza e nome");
+
+        var servizio = repository.GetServizioGiornalieroById(repository.GetServiziGiornalieriRecenti().Single().ServizioGiornalieroId)!;
+        AssertEqual(expected, string.Join(",", servizio.Partecipanti.Select(item => item.PerId)), "Ordine partecipanti anche nella rilettura del servizio");
+        vm.ContabilitaAnnoSelezionato = 2026;
+        vm.ContabilitaMeseSelezionato = vm.ContabilitaMesiDisponibili.Single(m => m.NumeroMese == 7);
+        repository.SaveElaborazioneMensile(2026, 7, repository.GetContabilitaGiornateImpiego(2026, 7));
+        vm.ReloadContabilitaCommand.Execute(null);
+        AssertEqual(expected, string.Join(",", vm.ContabilitaSmzItems.Select(item => item.PerId)), "Ordine contabilita dopo la chiusura del mese");
+        var print = (FlowDocument)typeof(MainWindowViewModel).GetMethod("BuildContabilitaPrintDocument", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(vm, null)!;
+        VerificaOrdineNomi(new TextRange(print.ContentStart, print.ContentEnd).Text, "Zeta Anziano", "Beta Recente", "Gamma Commissario", "Alfa Agente");
+        var worksheet = (string)typeof(MainWindowViewModel).GetMethod("BuildContabilitaWorksheetXml", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(vm, null)!;
+        VerificaOrdineNomi(worksheet, "Zeta Anziano", "Beta Recente", "Gamma Commissario", "Alfa Agente");
+        var model = MonthlyFacsimile.FuoriSede("Luglio 2026", vm.IndennitaFuoriSedeItems.Reverse());
+        AssertEqual("Zeta Anziano,Beta Recente,Gamma Commissario,Alfa Agente", string.Join(",", model.Rows.Select(r => r[1])), "Word fuori sede riordina anche dati in ingresso invertiti");
+        AssertTrue(repository.GetElaborazioneMensileSnapshot(2026, 7)!.SmzImmersioni.All(r => r.Importo == vm.ContabilitaSmzItems.Single(v => v.PerId == r.PerId).Importo), "Ordinamento senza modificare importi della chiusura");
+
+        servizio.OperatoriSubEsterni =
+        [
+            new() { PerId = 1301, Nominativo = "EsternoAgente", Qualifica = "Agente", GruppoOperativoId = 1 },
+            new() { PerId = 1302, Nominativo = "EsternoIspettore", Qualifica = "Isp.", GruppoOperativoId = 1 },
+        ];
+        servizio.SupportiOccasionali =
+        [
+            new() { Nominativo = "SupportoAgente", Qualifica = "Agente", Presente = true },
+            new() { Nominativo = "SupportoCommissario", Qualifica = "Comm.", Presente = true },
+        ];
+        repository.SaveServizioGiornaliero(servizio);
+        var riletto = repository.GetServizioGiornalieroById(servizio.ServizioGiornalieroId)!;
+        AssertEqual("EsternoIspettore,EsternoAgente", string.Join(",", riletto.OperatoriSubEsterni.Select(r => r.Nominativo)), "Personale esterno ordinato anche con qualifiche abbreviate");
+        AssertEqual("SupportoCommissario,SupportoAgente", string.Join(",", riletto.SupportiOccasionali.Select(r => r.Nominativo)), "Supporti ordinati alla riapertura");
+        var servizioPrint = (FlowDocument)typeof(ServizioGiornalieroPrintService).GetMethod("BuildDocument", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(new ServizioGiornalieroPrintService(repository), [riletto])!;
+        VerificaOrdineNomi(new TextRange(servizioPrint.ContentStart, servizioPrint.ContentEnd).Text,
+            "Zeta Anziano", "Beta Recente", "Gamma Commissario", "EsternoIspettore", "Alfa Agente", "EsternoAgente");
+        VerificaOrdineNomi(new TextRange(servizioPrint.ContentStart, servizioPrint.ContentEnd).Text, "SupportoCommissario", "SupportoAgente");
+        vm.ReloadContabilitaCommand.Execute(null);
+        AssertEqual("SupportoCommissario,SupportoAgente", string.Join(",", vm.AssistenzaMensileItems.Select(r => r.Nominativo)), "Elenco assistenza in ordine di qualifica");
+        var assistance = MonthlyFacsimile.Assistenza("Luglio 2026", vm.AssistenzaMensileItems.Reverse().ToArray());
+        AssertEqual("SupportoCommissario,SupportoAgente", string.Join(",", assistance.Rows.Select(r => r[1])), "Word assistenza riordina anche dati invertiti");
     });
+
+    private static void VerificaOrdineNomi(string text, params string[] nomi)
+    {
+        var previous = -1;
+        foreach (var nome in nomi)
+        {
+            var index = text.IndexOf(nome, StringComparison.Ordinal);
+            AssertTrue(index > previous, $"Ordine errato o nome assente: {nome}");
+            previous = index;
+        }
+    }
 
     private static void TestPersonaleColonneVerticali()
     {

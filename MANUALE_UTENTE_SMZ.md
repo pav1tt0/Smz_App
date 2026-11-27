@@ -305,6 +305,35 @@ Per questi Word il programma chiede dove salvare il documento. Controllare sempr
 
 La scheda **Altri report** raccoglie le righe relative al personale, ai servizi e alle immersioni. Usare i selettori di periodo disponibili e il filtro nominativo; **Aggiorna** ricarica i dati e **Pulisci** azzera il filtro nominativo.
 
+Il periodo di questa scheda è indipendente dalla contabilità. Scegliere **Mese**,
+**Giorno**, **Intervallo** oppure **Anno intero**: vengono mostrati solo i campi
+della modalità selezionata. Nell'intervallo, le date **Dal** e **al** sono entrambe
+incluse e possono appartenere ad anni diversi. Se le date mancano o sono invertite,
+un messaggio indica cosa completare e l'elenco resta vuoto.
+**Reimposta periodo** torna al mese corrente mantenendo il filtro nominativo.
+
+Il selettore della visualizzazione permette di passare da **Riepilogo per operatore**
+a **Dettaglio attività**, mantenendo lo stesso periodo e filtro nominativo.
+Il riepilogo riporta qualifica, nome, tipo di personale, date delle giornate svolte,
+totale giornate, servizi, immersioni e ore individuali. Più servizi nella stessa
+data contano come una sola giornata per la persona.
+
+I totali in alto riguardano i risultati filtrati: servizi distinti, persone,
+giornate operative (date distinte), immersioni effettive, partecipazioni e ore
+operatori. Un'immersione svolta da tre operatori conta come **una immersione** e
+**tre partecipazioni**. Le ore operatori sono la somma dei tempi individuali,
+non la durata del servizio. Anche gli esterni senza immersioni compaiono negli
+impieghi; interni, esterni e supporti restano distinti con nomi o PerID coincidenti.
+I supporti occasionali sono raggruppati per nominativo, senza distinzione tra
+maiuscole e minuscole: eventuali omonimi dello stesso tipo richiedono nomi distinguibili.
+
+Se un supporto occasionale corrisponde senza ambiguità al nome completo di un
+sanitario in anagrafica, viene riconosciuto come la stessa persona anche con
+maiuscole, spazi o nome e cognome invertiti. Nell'Assistenza SMZ compare una sola
+riga, con la qualifica dell'anagrafica e tutte le date delle due fonti: una data
+presente in entrambe conta una sola volta. La stessa regola evita doppi impieghi
+in Altri report. Le registrazioni originali e le chiusure contabili sono conservate.
+
 ### Libretto del sommozzatore
 
 Aprire **Libretto del sommozzatore**, scegliere l'operatore e premere **Aggiorna**. Vengono mostrati dati essenziali, matricola, brevetto, storico delle immersioni registrate e riepilogo di immersioni e ore.

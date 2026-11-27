@@ -43,9 +43,9 @@ public sealed partial class PersonaleRepository
             });
         }
 
-        return items.OrderBy(item => QualificaFormatter.GetChiaveOrdinamento(item.Qualifica,
-                item.DataDecorrenzaQualifica, ProfiliPersonaleCatalogo.IsSanitario(item.ProfiloPersonale), item.RuoloSanitario))
-            .ThenBy(item => item.Cognome).ThenBy(item => item.Nome).ToList();
+        return items.OrdinaPerQualifica(item => item.Qualifica, item => $"{item.Cognome} {item.Nome}",
+            item => item.DataDecorrenzaQualifica, item => ProfiliPersonaleCatalogo.IsSanitario(item.ProfiloPersonale),
+            item => item.RuoloSanitario).ToList();
     }
 
     public List<string> GetSearchSuggestions()

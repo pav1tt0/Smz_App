@@ -115,22 +115,31 @@ internal static partial class Program
         var persona = CreaPersonale(995, "Prova", "Sanitario", "MENSILE995", "");
         persona.ProfiloPersonale = ProfiliPersonaleCatalogo.Sanitario;
         persona.RuoloSanitario = "Medico";
+        persona.Qualifica = "Ispettore";
         repository.SavePersonale(persona, true);
-        foreach (var date in new[] { new DateOnly(2026, 11, 4), new DateOnly(2026, 11, 18), new DateOnly(2026, 10, 31) })
+        var numero = 0;
+        foreach (var date in new[] { new DateOnly(2026, 11, 18), new DateOnly(2026, 11, 4), new DateOnly(2026, 11, 4), new DateOnly(2026, 10, 31), new DateOnly(2026, 12, 1) })
         {
-            var servizio = ServizioPeriodo(repository, date, date.ToString("MMdd"));
+            var servizio = ServizioPeriodo(repository, date, (++numero).ToString());
             servizio.FuoriSede = true;
             servizio.Partecipanti = [new() { PerId = 995, Presente = true, GruppoOperativoId = 3 }];
-            servizio.SupportiOccasionali = [new() { Nominativo = "Supporto Prova", Qualifica = "Agente", Presente = true }];
+            servizio.SupportiOccasionali = [new() { Nominativo = numero == 3 ? " SUPPORTO PROVA " : "Supporto Prova", Qualifica = "Agente", Presente = true }];
             repository.SaveServizioGiornaliero(servizio);
         }
+        var assente = ServizioPeriodo(repository, new DateOnly(2026, 11, 20), "assente");
+        assente.Partecipanti = [new() { PerId = 995, Presente = false, GruppoOperativoId = 3 }];
+        assente.SupportiOccasionali = [new() { Nominativo = "Supporto Prova", Qualifica = "Agente", Presente = false }];
+        repository.SaveServizioGiornaliero(assente);
         var vm = new MainWindowViewModel();
         vm.ContabilitaAnnoSelezionato = 2026;
         vm.ContabilitaMeseSelezionato = vm.ContabilitaMesiDisponibili.Single(m => m.NumeroMese == 11);
         AssertEqual(2, vm.AssistenzaMensileItems.Count, "Sanitario e assistenza presenti una volta ciascuno");
-        AssertTrue(vm.AssistenzaMensileItems.All(row => row.Trentesimi == 2), "Giornate del solo mese selezionato");
+        AssertTrue(vm.AssistenzaMensileItems.All(row => row.GiornateImpiego == 2), "Giornate distinte del solo mese selezionato");
+        AssertTrue(vm.AssistenzaMensileItems.All(row => row.DateServizioDescrizione == "04/11/2026, 18/11/2026"), "Tutte le date in ordine, senza duplicati e senza assenti");
+        AssertEqual("Prova Sanitario", vm.AssistenzaMensileItems[0].Nominativo, "Nome separato dalla qualifica e ordinamento per qualifica");
+        AssertEqual("Ispettore", vm.AssistenzaMensileItems[0].QualificaDisplay, "Qualifica nella colonna dedicata");
         AssertEqual(2, vm.IndennitaFuoriSedeTotaleGiornate, "Fuori sede del solo mese selezionato");
-        var output = Path.GetFullPath("artifacts/verifica-2026-11-25");
+        var output = Path.GetFullPath("artifacts/verifica-assistenza-2026-11-27");
         Directory.CreateDirectory(output);
         foreach (var method in new[] { "BuildAssistenzaMensilePrintDocument", "BuildFuoriSedeMensilePrintDocument" })
         {
@@ -142,12 +151,21 @@ internal static partial class Program
             AssertTrue(text.Contains("2026") && text.Contains("OGGETTO:") && text.Contains("Circolare ministeriale"), "Periodo e testo del facsimile in stampa");
             AssertTrue(text.Contains("Il Responsabile Nucleo SMZ") && text.Contains("Il DIRETTORE"), "Entrambe le firme del facsimile");
             AssertTrue(text.Contains("Prova"), "Operatore incluso nella stampa");
-            if (method.Contains("FuoriSede"))
-                AssertTrue(text.Contains("04/11/2026") && text.Contains("18/11/2026") && !text.Contains("31/10/2026"), "Date corrette nel fuori sede");
+            AssertTrue(text.Contains("04/11/2026") && text.Contains("18/11/2026") && !text.Contains("31/10/2026") && !text.Contains("01/12/2026") && !text.Contains("20/11/2026"), "Date corrette nei due riepiloghi");
+            if (method.Contains("Assistenza"))
+                AssertTrue(new[] { "Qualifica", "Nome", "Giornate svolte", "Totale" }.All(text.Contains), "Quattro colonne richieste nella stampa assistenza");
         }
+        // The dated report must not change a saved accounting closure.
+        var snapshot = repository.GetContabilitaGiornateImpiego(2026, 11);
+        snapshot.Sanitari.Single().GiornateImpiego = 9;
+        repository.SaveElaborazioneMensile(2026, 11, snapshot);
+        vm.ReloadContabilitaCommand.Execute(null);
+        AssertEqual(9, vm.ContabilitaSanitariItems.Single().GiornateImpiego, "Chiusura contabile conservata");
+        AssertTrue(vm.AssistenzaMensileItems.All(row => row.GiornateImpiego == 2), "Come il fuori sede, il riepilogo elenca le date dei servizi");
+        AssertEqual(9, repository.GetElaborazioneMensileSnapshot(2026, 11)!.Sanitari.Single().GiornateImpiego, "Stampa senza modifiche alla chiusura salvata");
         var changed = false;
         vm.PropertyChanged += (_, e) => changed |= e.PropertyName == nameof(vm.AssistenzaMensileItems);
-        vm.ContabilitaMeseSelezionato = vm.ContabilitaMesiDisponibili.Single(m => m.NumeroMese == 12);
+        vm.ContabilitaMeseSelezionato = vm.ContabilitaMesiDisponibili.Single(m => m.NumeroMese == 9);
         AssertTrue(changed && vm.AssistenzaMensileItems.Count == 0 && vm.IndennitaFuoriSedeItems.Count == 0, "Cambio mese aggiorna anche i riepiloghi vuoti");
         var empty = (FixedDocument)typeof(MainWindowViewModel).GetMethod("BuildAssistenzaMensilePrintDocument", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(vm, null)!;
         AssertTrue(string.Join(" ", EsportaPagine(empty.DocumentPaginator, Path.Combine(output, "assistenza-vuota"))).Contains("Nessuna assistenza"), "Mese vuoto esplicito in stampa");
@@ -155,9 +173,9 @@ internal static partial class Program
 
     private static void TestFacsimiliMensili()
     {
-        var output = Path.GetFullPath("artifacts/facsimili-2026-11-25");
+        var output = Path.GetFullPath("artifacts/facsimili-2026-11-27");
         Directory.CreateDirectory(output);
-        var assistance = MonthlyFacsimile.Assistenza("Marzo 2027", [new("Isp. Esempio Assistenza", 7, "Esempio", 0)]);
+        var assistance = MonthlyFacsimile.Assistenza("Marzo 2027", [new("Ispettore", "Esempio Assistenza", [new(2027, 3, 5), new(2027, 3, 2), new(2027, 3, 5)])]);
         var offsite = MonthlyFacsimile.FuoriSede("Marzo 2027", [new()
         {
             PerId = 99999, Qualifica = "Ispettore", Cognome = "Esempio", Nome = "Fuori sede",
@@ -178,6 +196,16 @@ internal static partial class Program
             AssertTrue(xml.Descendants(w + "tblHeader").Any(), "Intestazione Word ripetibile sulle pagine successive");
             AssertTrue(!archive.Entries.Any(e => e.FullName.StartsWith("word/embeddings/")), "Solo stemma come immagine nel modello");
             AssertTrue(!xml.Descendants(w + "t").Any(t => t.Value.Contains("99999")), "Il modello non aggiunge una colonna PerID");
+            if (model.IsAssistenza)
+            {
+                AssertTrue(model.Headers.SequenceEqual(new[] { "Qualifica", "Nome", "Giornate svolte", "Totale" }), "Colonne assistenza aggiornate anche nel Word");
+                var data = xml.Descendants(w + "tbl").Single().Elements(w + "tr").Skip(1).Single()
+                    .Elements(w + "tc").Select(c => string.Concat(c.Descendants(w + "t").Select(t => t.Value))).ToArray();
+                AssertTrue(data.SequenceEqual(new[] { "Ispettore", "Esempio Assistenza", "02/03/2027, 05/03/2027", "2" }), "Word: qualifica, nome, date distinte ordinate e totale coerente");
+                using var offsiteArchive = new ZipArchive(new MemoryStream(offsite.Docx), ZipArchiveMode.Read);
+                var offsiteXml = XDocument.Load(offsiteArchive.GetEntry("word/document.xml")!.Open());
+                AssertEqual(offsiteXml.Descendants(w + "tblGrid").Single().ToString(), xml.Descendants(w + "tblGrid").Single().ToString(), "Larghezze delle colonne come nel fuori sede");
+            }
             var print = MonthlyFacsimilePrintService.Build(model);
             var text = string.Join(" ", EsportaPagine(print.DocumentPaginator, Path.Combine(output, name)));
             AssertTrue(text.Contains("MARZO 2027") && text.Contains("Esempio"), "Stampa e Word usano gli stessi dati");
@@ -187,11 +215,15 @@ internal static partial class Program
             Cognome = $"Operatore{i:00}", Nome = "Esempio", Qualifica = "Assistente Capo",
             DateServizio = Enumerable.Range(1, 28).Select(day => new DateOnly(2027, 3, day)).ToList(),
         }));
+        var manyAssistance = MonthlyFacsimile.Assistenza("Marzo 2027", Enumerable.Range(1, 30)
+            .Select(i => new AssistenzaSmzRiepilogo("Assistente Capo", $"Operatore{i:00} Esempio",
+                Enumerable.Range(1, 28).Select(day => new DateOnly(2027, 3, day)).ToArray())).ToArray());
+        foreach (var model in new[] { many, manyAssistance })
         foreach (var size in new[] { new Size(793.7, 1122.5), new Size(760, 1080) })
         {
-            var document = MonthlyFacsimilePrintService.Build(many, size);
-            var pages = EsportaPagine(document.DocumentPaginator, Path.Combine(output, $"fuori-sede-esteso-{size.Width:0}"));
-            AssertTrue(pages.Count > 1 && pages.All(p => p.Contains("COGNOME NOME")), "Intestazioni ripetute nelle pagine di continuazione");
+            var document = MonthlyFacsimilePrintService.Build(model, size);
+            var pages = EsportaPagine(document.DocumentPaginator, Path.Combine(output, $"{(model.IsAssistenza ? "assistenza" : "fuori-sede")}-esteso-{size.Width:0}"));
+            AssertTrue(pages.Count > 1 && pages.All(p => p.Contains(model.IsAssistenza ? "Giornate svolte" : "COGNOME NOME")), "Intestazioni ripetute nelle pagine di continuazione");
             AssertTrue(pages.Last().Contains("Operatore30") && pages.Last().Contains("Il DIRETTORE"), "Ultima riga e firme nella stessa pagina");
             AssertTrue(pages.Take(pages.Count - 1).All(p => !p.Contains("Il DIRETTORE")), "Firme solo a fine elenco");
             var all = string.Join(" ", pages);

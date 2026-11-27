@@ -20,6 +20,17 @@ pulizia contiene 21 persone e 18 servizi. Turturiello è registrata come Cecilia
 PerID **234473**. Lo spostamento nella cartella `Dati` ha conservato tutte le
 32 tabelle e la stessa impronta del file.
 
+## Ordine degli elenchi del personale
+
+Gli elenchi di persone, a video, nelle stampe e negli export, seguono sempre la
+gerarchia delle qualifiche (dalla più alta), poi la decorrenza più anziana nella
+qualifica e infine cognome e nome. Le decorrenze mancanti seguono quelle note;
+le qualifiche non riconosciute o mancanti vanno in fondo. Sigle e qualifiche estese
+riconosciute hanno lo stesso ordine. La regola comune è
+`QualificaFormatter.OrdinaPerQualifica`, basata su `GetChiaveOrdinamento`.
+Si mantiene la cronologia per gli elenchi di servizi, immersioni di una singola
+persona ed eventi; lo scadenziario mantiene la priorità degli avvisi.
+
 ## Cartelle principali
 
 | Percorso | Contenuto |

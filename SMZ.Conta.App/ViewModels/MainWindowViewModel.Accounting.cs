@@ -130,17 +130,19 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ApplicaFiltriContabilitaSmz();
 
         ContabilitaSanitariItems.Clear();
-        foreach (var item in snapshot.Sanitari.OrderBy(item => QualificaFormatter.GetChiaveOrdinamento(item.Qualifica, isSanitario: true, ruoloSanitario: item.RuoloSanitario)).ThenBy(item => item.Nominativo))
+        foreach (var item in snapshot.Sanitari.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo,
+                     item => item.DataDecorrenzaQualifica, _ => true, item => item.RuoloSanitario))
         {
             ContabilitaSanitariItems.Add(item);
         }
 
         ContabilitaSupportiItems.Clear();
-        foreach (var item in snapshot.SupportiOccasionali.OrderBy(item => QualificaFormatter.GetChiaveOrdinamento(item.Qualifica)).ThenBy(item => item.Nominativo))
+        foreach (var item in snapshot.SupportiOccasionali.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo))
         {
             ContabilitaSupportiItems.Add(item);
         }
 
+        _assistenzaMensileItems = _repository.GetAssistenzaSmzMensile(ContabilitaAnnoSelezionato, ContabilitaMeseSelezionato.NumeroMese);
         CaricaIndennitaFuoriSedeMensile();
         AggiornaRiepilogoContabilita();
     }
@@ -232,9 +234,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         ContabilitaSmzItems.Clear();
         foreach (var item in items
-                     .OrderBy(item => QualificaFormatter.GetChiaveOrdinamento(item.Qualifica))
-                     .ThenBy(item => item.Cognome)
-                     .ThenBy(item => item.Nome)
+                     .OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica)
                      .ThenBy(item => item.DataServizio)
                      .ThenBy(item => item.NumeroOrdineServizio)
                      .ThenBy(item => item.Apparato)
@@ -337,6 +337,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(ContabilitaSmzStato));
         OnPropertyChanged(nameof(HasFiltriContabilitaSmzAttivi));
         OnPropertyChanged(nameof(AssistenzaMensileItems));
+        OnPropertyChanged(nameof(AssistenzaMensileStato));
         OnPropertyChanged(nameof(ContabilitaSanitariTotalePersone));
         OnPropertyChanged(nameof(ContabilitaSanitariTotaleGiornate));
         OnPropertyChanged(nameof(ContabilitaSupportoTotalePersone));
@@ -379,20 +380,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void CaricaReportPersonaleMensile()
     {
-        if (ReportPersonaleMeseSelezionato is null || ContabilitaAnnoSelezionato <= 0)
-        {
-            return;
-        }
-
-        var dataInizio = ReportPersonaleMeseSelezionato.NumeroMese == 0
-            ? new DateOnly(ContabilitaAnnoSelezionato, 1, 1)
-            : new DateOnly(ContabilitaAnnoSelezionato, ReportPersonaleMeseSelezionato.NumeroMese, 1);
-        var dataFine = ReportPersonaleMeseSelezionato.NumeroMese == 0
-            ? new DateOnly(ContabilitaAnnoSelezionato, 12, 31)
-            : dataInizio.AddMonths(1).AddDays(-1);
-
         _reportPersonaleSource.Clear();
-        _reportPersonaleSource.AddRange(_repository.GetReportPersonale(dataInizio, dataFine));
+        if (TryGetPeriodoReportPersonale(out var dataInizio, out var dataFine, out _))
+            _reportPersonaleSource.AddRange(_repository.GetReportPersonale(dataInizio, dataFine));
         ApplicaFiltriReportPersonale();
     }
 
@@ -410,8 +400,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         ReportPersonaleItems.Clear();
         foreach (var item in items
-                     .OrderBy(item => QualificaFormatter.GetChiaveOrdinamento(item.Qualifica))
-                     .ThenBy(item => item.Nominativo)
+                     .OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica)
                      .ThenBy(item => item.DataServizio)
                      .ThenBy(item => item.NumeroOrdineServizio)
                      .ThenBy(item => item.TipoRiga)
@@ -437,10 +426,16 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void AggiornaRiepilogoReportPersonale()
     {
+        ReportPersonaleRiepilogoItems.Clear();
+        foreach (var persona in ReportPersonaleRiepilogo.Crea(ReportPersonaleItems))
+            ReportPersonaleRiepilogoItems.Add(persona);
         OnPropertyChanged(nameof(ReportPersonalePeriodoTitolo));
         OnPropertyChanged(nameof(ReportPersonaleStato));
         OnPropertyChanged(nameof(ReportPersonaleTotaleRighe));
         OnPropertyChanged(nameof(ReportPersonaleTotalePersone));
+        OnPropertyChanged(nameof(ReportPersonaleTotaleGiornate));
+        OnPropertyChanged(nameof(ReportPersonaleTotaleServizi));
+        OnPropertyChanged(nameof(ReportPersonaleTotalePartecipazioni));
         OnPropertyChanged(nameof(ReportPersonaleTotaleImmersioni));
         OnPropertyChanged(nameof(ReportPersonaleTotaleOre));
         OnPropertyChanged(nameof(ReportPersonaleTotaleOreDisplay));
@@ -526,9 +521,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
             var periodo = $"{ContabilitaMeseSelezionato.Descrizione} {ContabilitaAnnoSelezionato}";
             foreach (var item in ContabilitaSmzItems
-                         .OrderBy(x => QualificaFormatter.GetChiaveOrdinamento(x.Qualifica))
-                         .ThenBy(x => x.Cognome)
-                         .ThenBy(x => x.Nome)
+                         .OrdinaPerQualifica(x => x.Qualifica, x => x.Nominativo, x => x.DataDecorrenzaQualifica)
                          .ThenBy(x => x.DataServizio)
                          .ThenBy(x => x.NumeroOrdineServizio)
                          .ThenBy(x => x.Apparato)
@@ -683,26 +676,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void WriteAssistenzaSmzDocx(string filePath) => File.WriteAllBytes(filePath, BuildAssistenzaFacsimile().Docx);
 
-    private List<AssistenzaSmzRiepilogo> BuildAssistenzaSmzRows()
-    {
-        var rows = ContabilitaSanitariItems
-            .Select(item => new AssistenzaSmzRiepilogo(
-                $"{item.QualificaDisplay} {item.Nominativo}".Trim(),
-                item.TrentesimiMaturati,
-                item.Nominativo, QualificaFormatter.GetChiaveOrdinamento(item.Qualifica)))
-            .Concat(ContabilitaSupportiItems.Select(item => new AssistenzaSmzRiepilogo(
-                $"{item.QualificaDisplay} {item.Nominativo}".Trim(),
-                item.TrentesimiMaturati,
-                item.Nominativo, QualificaFormatter.GetChiaveOrdinamento(item.Qualifica))))
-            .Where(item => item.Trentesimi > 0 && !string.IsNullOrWhiteSpace(item.Nominativo))
-            .OrderBy(item => item.OrdineQualifica)
-            .ThenBy(item => item.SortKey, StringComparer.CurrentCultureIgnoreCase)
-            .ThenBy(item => item.Nominativo, StringComparer.CurrentCultureIgnoreCase)
-            .ToList();
-
-        return rows;
-    }
-
     private void WriteIndennitaFuoriSedeDocx(string filePath) => File.WriteAllBytes(filePath, BuildFuoriSedeFacsimile().Docx);
 
     private void WriteContabilitaExcelXlsx(string filePath)
@@ -769,9 +742,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         var groups = ContabilitaSmzItems
             .GroupBy(item => new { item.PerId, item.Cognome, item.Nome, item.Qualifica })
-            .OrderBy(group => QualificaFormatter.GetChiaveOrdinamento(group.Key.Qualifica))
-            .ThenBy(group => group.Key.Cognome)
-            .ThenBy(group => group.Key.Nome)
+            .OrdinaPerQualifica(group => group.Key.Qualifica, group => $"{group.Key.Cognome} {group.Key.Nome}",
+                group => group.First().DataDecorrenzaQualifica)
             .ToList();
 
         if (groups.Count == 0)
@@ -1004,9 +976,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         AddPrintHeader(table, "Qual", "Cognome e Nome", "Appar.", "Prof.", "Tariffa", "ORE ORD", "ORE ADD", "ORE SPER", "ORE C.I.", "Importo", "Med. Rag.", "TOTALE");
         foreach (var group in ContabilitaSmzItems
                      .GroupBy(item => new { item.PerId, item.Cognome, item.Nome, item.Qualifica })
-                     .OrderBy(item => QualificaFormatter.GetChiaveOrdinamento(item.Key.Qualifica))
-                     .ThenBy(item => item.Key.Cognome)
-                     .ThenBy(item => item.Key.Nome))
+                     .OrdinaPerQualifica(item => item.Key.Qualifica, item => $"{item.Key.Cognome} {item.Key.Nome}",
+                         item => item.First().DataDecorrenzaQualifica))
         {
             var righe = BuildRigheMensiliOperatore(group).Where(HasValoriContabili).ToList();
             var totale = righe.Sum(item => item.Importo);

@@ -95,7 +95,9 @@ public sealed class AccessService
             """
             SELECT u.PerId,
                    COALESCE(NULLIF(TRIM(p.Cognome || ' ' || p.Nome), ''), 'PerID ' || u.PerId),
-                   u.Ruolo, u.Attivo, u.CambioPasswordRichiesto, u.UltimoAccesso
+                   u.Ruolo, u.Attivo, u.CambioPasswordRichiesto, u.UltimoAccesso,
+                   COALESCE(p.Qualifica, ''), p.DataDecorrenzaQualifica,
+                   COALESCE(p.ProfiloPersonale, ''), COALESCE(p.RuoloSanitario, '')
             FROM UtentiAccesso u
             LEFT JOIN Personale p ON p.PerId = u.PerId
             ORDER BY p.Cognome, p.Nome, u.PerId;
@@ -108,6 +110,10 @@ public sealed class AccessService
             {
                 PerId = reader.GetInt32(0),
                 DisplayName = reader.GetString(1),
+                Qualifica = reader.GetString(6),
+                DataDecorrenzaQualifica = reader.IsDBNull(7) ? null : DateOnly.Parse(reader.GetString(7)),
+                IsSanitario = ProfiliPersonaleCatalogo.IsSanitario(reader.GetString(8)),
+                RuoloSanitario = reader.GetString(9),
                 Role = AccessRoleExtensions.ParseDatabaseValue(reader.GetString(2)),
                 IsActive = reader.GetInt32(3) == 1,
                 MustChangePassword = reader.GetInt32(4) == 1,
@@ -116,7 +122,8 @@ public sealed class AccessService
             });
         }
 
-        return result;
+        return result.OrdinaPerQualifica(item => item.Qualifica, item => item.DisplayName,
+            item => item.DataDecorrenzaQualifica, item => item.IsSanitario, item => item.RuoloSanitario).ToList();
     }
 
     public void CreateUser(int administratorPerId, int perId, AccessRole role, string temporaryPassword)

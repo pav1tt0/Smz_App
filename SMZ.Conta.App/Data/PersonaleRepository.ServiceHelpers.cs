@@ -16,7 +16,9 @@ public sealed partial class PersonaleRepository
                    sp.GruppoOperativoId,
                    sp.Presente,
                    sp.RuoloOperativoId,
-                   sp.Note
+                   sp.Note,
+                   COALESCE(p.Qualifica, ''), p.DataDecorrenzaQualifica, p.Cognome, p.Nome,
+                   p.ProfiloPersonale, COALESCE(p.RuoloSanitario, '')
             FROM ServizioPartecipanti sp
             INNER JOIN Personale p ON p.PerId = sp.PerId
             WHERE sp.ServizioGiornalieroId = $servizioGiornalieroId
@@ -26,9 +28,13 @@ public sealed partial class PersonaleRepository
 
         using var reader = command.ExecuteReader();
         var items = new List<ServizioPartecipante>();
+        var ordine = new Dictionary<int, (string Qualifica, DateOnly? Decorrenza, string Nome, bool Sanitario, string Ruolo)>();
 
         while (reader.Read())
         {
+            ordine[reader.GetInt32(2)] = (reader.GetString(7), ParseDbDate(reader, 8),
+                $"{reader.GetString(9)} {reader.GetString(10)}", ProfiliPersonaleCatalogo.IsSanitario(reader.GetString(11)),
+                reader.GetString(12));
             items.Add(new ServizioPartecipante
             {
                 ServizioPartecipanteId = reader.GetInt64(0),
@@ -41,7 +47,8 @@ public sealed partial class PersonaleRepository
             });
         }
 
-        return items;
+        return items.OrdinaPerQualifica(item => ordine[item.PerId].Qualifica, item => ordine[item.PerId].Nome,
+            item => ordine[item.PerId].Decorrenza, item => ordine[item.PerId].Sanitario, item => ordine[item.PerId].Ruolo).ToList();
     }
 
     private static List<ServizioImmersione> GetServizioImmersioni(SqliteConnection connection, long servizioGiornalieroId)
@@ -129,7 +136,7 @@ public sealed partial class PersonaleRepository
             });
         }
 
-        return items;
+        return items.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo).ToList();
     }
 
     private static List<ServizioOperatoreSubEsterno> GetServizioOperatoriSubEsterni(SqliteConnection connection, long servizioGiornalieroId)
@@ -169,7 +176,7 @@ public sealed partial class PersonaleRepository
             });
         }
 
-        return items;
+        return items.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo).ToList();
     }
 
     private static List<ServizioPartecipanteImmersione> GetServizioPartecipantiImmersioni(

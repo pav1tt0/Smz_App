@@ -96,15 +96,35 @@ public static class QualificaFormatter
 
     public static int GetGerarchiaOrdine(string? qualifica, bool isSanitario, string? ruoloSanitario = null)
     {
-        if (isSanitario || RuoloSanitarioOrdine.ContainsKey(AbbreviaPerVisualizzazione(qualifica).Trim()))
+        var chiave = NormalizzaPerOrdinamento(qualifica);
+        if (isSanitario || RuoloSanitarioOrdine.ContainsKey(chiave))
         {
-            return 10_000 + GetOrdineSanitario(qualifica, ruoloSanitario);
+            return 10_000 + GetOrdineSanitario(chiave, ruoloSanitario);
         }
 
-        var chiave = AbbreviaPerVisualizzazione(qualifica);
-        return !string.IsNullOrWhiteSpace(chiave) && GerarchiaOrdine.TryGetValue(chiave.Trim(), out var ordine)
+        return GerarchiaOrdine.TryGetValue(chiave, out var ordine)
             ? ordine
-            : 1_000;
+            : 20_000;
+    }
+
+    // Shared default for every list of people, including print and export paths.
+    public static IOrderedEnumerable<T> OrdinaPerQualifica<T>(this IEnumerable<T> source,
+        Func<T, string?> qualifica, Func<T, string?> nominativo,
+        Func<T, DateOnly?>? decorrenza = null, Func<T, bool>? sanitario = null,
+        Func<T, string?>? ruoloSanitario = null) =>
+        source.OrderBy(item => GetChiaveOrdinamento(qualifica(item), decorrenza?.Invoke(item),
+                sanitario?.Invoke(item) ?? false, ruoloSanitario?.Invoke(item)))
+            .ThenBy(nominativo, StringComparer.CurrentCultureIgnoreCase);
+
+    private static string NormalizzaPerOrdinamento(string? qualifica)
+    {
+        var value = string.Join(" ", AbbreviaPerVisualizzazione(qualifica).Split((char[]?)null,
+            StringSplitOptions.RemoveEmptyEntries));
+        var compact = value.Replace(".", "").Replace(" ", "");
+        foreach (var entry in Abbreviazioni)
+            if (string.Equals(compact, entry.Value.Replace(".", ""), StringComparison.OrdinalIgnoreCase))
+                return entry.Key;
+        return value;
     }
 
     public static long GetChiaveOrdinamento(string? qualifica, DateOnly? decorrenza = null,
@@ -114,7 +134,7 @@ public static class QualificaFormatter
 
     private static int GetOrdineSanitario(string? qualifica, string? ruoloSanitario)
     {
-        var chiaveQualifica = AbbreviaPerVisualizzazione(qualifica);
+        var chiaveQualifica = NormalizzaPerOrdinamento(qualifica);
         if (!string.IsNullOrWhiteSpace(chiaveQualifica) && RuoloSanitarioOrdine.TryGetValue(chiaveQualifica.Trim(), out var ordineQualifica))
         {
             return ordineQualifica;

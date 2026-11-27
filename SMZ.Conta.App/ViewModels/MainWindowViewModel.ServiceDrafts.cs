@@ -22,10 +22,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var personaleAttivo = _repository
             .SearchPersonale(string.Empty, null, null)
             .Where(item => item.IsUtilizzabileInData(dataServizioOperativa))
-            .OrderBy(item => QualificaFormatter.GetGerarchiaOrdine(item.Qualifica, item.IsProfiloSanitario, item.RuoloSanitario))
-            .ThenBy(item => GetOrdineDecorrenzaQualifica(item.DataDecorrenzaQualifica))
-            .ThenBy(item => item.Cognome)
-            .ThenBy(item => item.Nome)
+            .OrdinaPerQualifica(item => item.Qualifica, item => $"{item.Cognome} {item.Nome}",
+                item => item.DataDecorrenzaQualifica, item => item.IsProfiloSanitario, item => item.RuoloSanitario)
             .ToList();
 
         var selezioniEsistenti = preserveSelections
@@ -250,10 +248,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             .Select(item => TrovaOperatoreServizio(item.PerId))
             .Where(item => item is not null && !ProfiliPersonaleCatalogo.IsSanitario(item.ProfiloPersonale))
             .Cast<PersonaleListItemViewModel>()
-            .OrderBy(item => QualificaFormatter.GetGerarchiaOrdine(item.Qualifica, item.IsProfiloSanitario, item.RuoloSanitario))
-            .ThenBy(item => GetOrdineDecorrenzaQualifica(item.DataDecorrenzaQualifica))
-            .ThenBy(item => item.Cognome)
-            .ThenBy(item => item.Nome)
+            .OrdinaPerQualifica(item => item.Qualifica, item => $"{item.Cognome} {item.Nome}",
+                item => item.DataDecorrenzaQualifica, item => item.IsProfiloSanitario, item => item.RuoloSanitario)
             .ToList();
 
     private List<OperatoreSubServizioDraft> GetOperatoriSubPresentiOrdinati()
@@ -286,7 +282,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
             .Concat(esterni)
             .OrderBy(item => item.Ordine)
             .ThenBy(item => GetOrdineDecorrenzaQualifica(item.DataDecorrenzaQualifica))
-            .ThenBy(item => item.IsEsterno)
             .ThenBy(item => item.CognomeNome)
             .ToList();
     }
@@ -1148,10 +1143,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             .Select(item => TrovaOperatoreServizio(item.PerId))
             .Where(item => item is not null)
             .Cast<PersonaleListItemViewModel>()
-            .OrderBy(item => QualificaFormatter.GetGerarchiaOrdine(item.Qualifica, item.IsProfiloSanitario, item.RuoloSanitario))
-            .ThenBy(item => GetOrdineDecorrenzaQualifica(item.DataDecorrenzaQualifica))
-            .ThenBy(item => item.Cognome)
-            .ThenBy(item => item.Nome)
+            .OrdinaPerQualifica(item => item.Qualifica, item => $"{item.Cognome} {item.Nome}",
+                item => item.DataDecorrenzaQualifica, item => item.IsProfiloSanitario, item => item.RuoloSanitario)
             .ToList();
 
         OperatoriServizioPresentiDisponibili.Clear();
@@ -1178,10 +1171,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         ServizioResponsabileSelezionato = OperatoriServizioPresentiDisponibili
             .Where(item => item.PerId > 0)
-            .OrderBy(item => QualificaFormatter.GetGerarchiaOrdine(item.Qualifica, item.IsProfiloSanitario, item.RuoloSanitario))
-            .ThenBy(item => GetOrdineDecorrenzaQualifica(item.DataDecorrenzaQualifica))
-            .ThenBy(item => item.Cognome)
-            .ThenBy(item => item.Nome)
+            .OrdinaPerQualifica(item => item.Qualifica, item => $"{item.Cognome} {item.Nome}",
+                item => item.DataDecorrenzaQualifica, item => item.IsProfiloSanitario, item => item.RuoloSanitario)
             .FirstOrDefault();
     }
 

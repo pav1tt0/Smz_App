@@ -234,8 +234,7 @@ public sealed class RegistroImmersioniMensilePrintService
             .Where(item => item.Presente)
             .SelectMany(partecipante => BuildPartecipanteRows(servizio, partecipante, persone, cataloghi))
             .Concat(servizio.OperatoriSubEsterni.SelectMany(operatore => BuildOperatoreEsternoRows(servizio, operatore, cataloghi)))
-            .OrderBy(item => QualificaFormatter.GetChiaveOrdinamento(item.Qualifica, item.DataDecorrenzaQualifica))
-            .ThenBy(item => item.Nominativo).ToList();
+            .OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica).ToList();
 
         if (righe.Count == 0)
         {

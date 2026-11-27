@@ -664,7 +664,7 @@
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource AppTextBrush}" />
                                     <TextBlock Margin="0,8,0,0"
-                                               Text="{Binding ContabilitaSupportoStato}"
+                                               Text="{Binding AssistenzaMensileStato}"
                                                Foreground="{DynamicResource AppMutedTextBrush}"
                                                TextWrapping="Wrap" />
                                 </StackPanel>
@@ -675,8 +675,16 @@
                                       HeadersVisibility="Column" RowHeaderWidth="0" MaxHeight="650"
                                       ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Qualifica, cognome e nome" Width="*" MinWidth="260" Binding="{Binding Nominativo}" />
-                                    <DataGridTextColumn Header="Trentesimi" Width="110" MinWidth="110" Binding="{Binding Trentesimi}" />
+                                    <DataGridTextColumn Header="Qualifica" Width="130" MinWidth="100" Binding="{Binding QualificaDisplay}" />
+                                    <DataGridTextColumn Header="Nome" Width="*" MinWidth="180" Binding="{Binding Nominativo}" />
+                                    <DataGridTextColumn Header="Giornate svolte" Width="2*" MinWidth="240" Binding="{Binding DateServizioDescrizione}">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="TextWrapping" Value="Wrap" />
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Totale" Width="80" MinWidth="70" Binding="{Binding GiornateImpiego}" />
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Grid>
@@ -779,13 +787,7 @@
                     </Grid.RowDefinitions>
 
                     <Border Style="{DynamicResource CardStyle}">
-                        <infra:AdaptiveGrid CollapseBelow="1000" MinItemWidth="500" MaxColumns="1">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="1.4*" />
-                                <ColumnDefinition Width="18" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
+                        <StackPanel>
                             <StackPanel>
                                 <TextBlock TextWrapping="Wrap" Text="{Binding ReportPersonalePeriodoTitolo}"
                                            FontSize="20"
@@ -796,30 +798,20 @@
                                            Foreground="{DynamicResource AppMutedTextBrush}"
                                            TextWrapping="Wrap" />
                                 <TextBlock Margin="0,6,0,0"
-                                           Text="Elenco mensile del personale impiegato: righe immersione, servizi senza immersione e supporti occasionali."
+                                           Text="Personale impiegato nel periodo selezionato: righe immersione, servizi senza immersione e supporti occasionali."
                                            Foreground="{DynamicResource AppMutedTextBrush}"
                                            FontSize="12"
                                            TextWrapping="Wrap" />
                             </StackPanel>
 
-                            <WrapPanel Grid.Column="2"
+                            <WrapPanel Margin="0,12,0,0"
                                         Orientation="Horizontal"
                                         VerticalAlignment="Center">
-                                <StackPanel Width="170">
-                                    <TextBlock TextWrapping="Wrap" Text="Mese"
-                                               Foreground="{DynamicResource AppMutedTextBrush}" />
-                                    <ComboBox ItemsSource="{Binding ReportPersonaleMesiDisponibili}"
-                                              SelectedItem="{Binding ReportPersonaleMeseSelezionato}"
-                                              DisplayMemberPath="Descrizione" />
-                                </StackPanel>
+                                <controls:ReportPeriodFilter x:Name="AltriReportPeriodFilter" />
 
-                                <StackPanel Width="110"
-                                            Margin="12,0,0,0">
-                                    <TextBlock TextWrapping="Wrap" Text="Anno"
-                                               Foreground="{DynamicResource AppMutedTextBrush}" />
-                                    <ComboBox ItemsSource="{Binding ContabilitaAnniDisponibili}"
-                                              SelectedItem="{Binding ContabilitaAnnoSelezionato, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
+                                <Button Margin="8,20,0,0" Content="Reimposta periodo"
+                                        Command="{Binding ResetPeriodoReportPersonaleCommand}"
+                                        Style="{DynamicResource SecondaryButtonStyle}" />
 
                                 <StackPanel Width="220"
                                             Margin="12,0,0,0">
@@ -837,20 +829,20 @@
                                         Command="{Binding ClearReportPersonaleFiltersCommand}"
                                         Style="{DynamicResource SecondaryButtonStyle}" />
                             </WrapPanel>
-                        </infra:AdaptiveGrid>
+                        </StackPanel>
                     </Border>
 
-                    <infra:AdaptiveUniformGrid Grid.Row="2"
-                                 MaxColumns="4" MinItemWidth="180">
+                    <infra:AdaptiveUniformGrid x:Name="AltriReportTotali" Grid.Row="2"
+                                 MaxColumns="3" MinItemWidth="180">
                         <Border Margin="0,0,12,0"
                                 Background="#F8FAFC"
                                 CornerRadius="16"
                                 Padding="14">
                             <StackPanel>
-                                <TextBlock TextWrapping="Wrap" Text="Righe"
+                                <TextBlock TextWrapping="Wrap" Text="Servizi"
                                            Foreground="{DynamicResource AppMutedTextBrush}" />
                                 <TextBlock TextWrapping="Wrap" Margin="0,6,0,0"
-                                           Text="{Binding ReportPersonaleTotaleRighe}"
+                                           Text="{Binding ReportPersonaleTotaleServizi}"
                                            FontSize="24"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource AppTextBrush}" />
@@ -872,12 +864,18 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Margin="0,0,12,0"
-                                Background="#F8FAFC"
-                                CornerRadius="16"
-                                Padding="14">
+                        <Border Margin="0,0,12,0" Background="#F8FAFC" CornerRadius="16" Padding="14"
+                                ToolTip="Date distinte con almeno un impiego nei risultati; non è la somma delle giornate dei singoli operatori.">
                             <StackPanel>
-                                <TextBlock TextWrapping="Wrap" Text="Immersioni"
+                                <TextBlock TextWrapping="Wrap" Text="Giornate operative" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" Text="{Binding ReportPersonaleTotaleGiornate}"
+                                           FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource AppTextBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Margin="0,8,12,0" Background="#F8FAFC" CornerRadius="16" Padding="14">
+                            <StackPanel>
+                                <TextBlock TextWrapping="Wrap" Text="Immersioni effettive"
                                            Foreground="{DynamicResource AppMutedTextBrush}" />
                                 <TextBlock TextWrapping="Wrap" Margin="0,6,0,0"
                                            Text="{Binding ReportPersonaleTotaleImmersioni}"
@@ -887,11 +885,20 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Background="#F8FAFC"
+                        <Border Margin="0,8,12,0" Background="#F8FAFC" CornerRadius="16" Padding="14"
+                                ToolTip="Una partecipazione per ciascun operatore e immersione.">
+                            <StackPanel>
+                                <TextBlock TextWrapping="Wrap" Text="Partecipazioni" Foreground="{DynamicResource AppMutedTextBrush}" />
+                                <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" Text="{Binding ReportPersonaleTotalePartecipazioni}"
+                                           FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource AppTextBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Margin="0,8,12,0" Background="#F8FAFC"
                                 CornerRadius="16"
                                 Padding="14">
                             <StackPanel>
-                                <TextBlock TextWrapping="Wrap" Text="Ore immersione"
+                                <TextBlock TextWrapping="Wrap" Text="Ore operatori"
                                            Foreground="{DynamicResource AppMutedTextBrush}" />
                                 <TextBlock TextWrapping="Wrap" Margin="0,6,0,0"
                                            Text="{Binding ReportPersonaleTotaleOreDisplay}"
@@ -911,12 +918,49 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <TextBlock TextWrapping="Wrap" Text="Dettaglio personale"
-                                       FontSize="18"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource AppTextBrush}" />
+                            <DockPanel>
+                                <ComboBox x:Name="AltriReportVistaSelector" DockPanel.Dock="Right" Width="220" Margin="12,0,0,0"
+                                          SelectedIndex="{Binding ReportPersonaleVistaSelezionata}"
+                                          AutomationProperties.Name="Visualizzazione di Altri report">
+                                    <ComboBoxItem Content="Riepilogo per operatore" />
+                                    <ComboBoxItem Content="Dettaglio attività" />
+                                </ComboBox>
+                                <StackPanel>
+                                    <TextBlock TextWrapping="Wrap" Text="{Binding ReportPersonaleVistaTitolo}"
+                                               FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource AppTextBrush}" />
+                                    <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" FontSize="12" Foreground="{DynamicResource AppMutedTextBrush}"
+                                               Text="Un'immersione può avere più partecipazioni. Le ore sommano i tempi individuali." />
+                                </StackPanel>
+                            </DockPanel>
 
-                            <DataGrid Grid.Row="2"
+                            <DataGrid x:Name="AltriReportRiepilogoGrid" Grid.Row="2" ItemsSource="{Binding ReportPersonaleRiepilogoItems}"
+                                      Visibility="{Binding IsRiepilogoReportPersonale, Converter={StaticResource BoolToVisibilityConverter}}"
+                                      MinHeight="0" RowHeight="NaN" MinRowHeight="36"
+                                      AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column" RowHeaderWidth="0"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Qualifica" Width="110" MinWidth="90" Binding="{Binding QualificaDisplay}" />
+                                    <DataGridTextColumn Header="Nome" Width="*" MinWidth="170" Binding="{Binding Nominativo}" />
+                                    <DataGridTextColumn Header="Tipo personale" Width="145" MinWidth="120" Binding="{Binding TipoPersonaleDescrizione}">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Giornate svolte (date)" Width="2*" MinWidth="220" Binding="{Binding DateServizioDescrizione}">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Tot. giornate" Width="100" Binding="{Binding Giornate}" />
+                                    <DataGridTextColumn Header="Servizi" Width="70" Binding="{Binding Servizi}" />
+                                    <DataGridTextColumn Header="Immersioni" Width="90" Binding="{Binding Immersioni}" />
+                                    <DataGridTextColumn Header="Ore operatori" Width="110" Binding="{Binding OreOperatoriDisplay}" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <DataGrid x:Name="AltriReportDettaglioGrid" Grid.Row="2"
+                                      MinHeight="0"
+                                      Visibility="{Binding IsDettaglioReportPersonale, Converter={StaticResource BoolToVisibilityConverter}}"
                                       ItemsSource="{Binding ReportPersonaleItems}"
                                       AutoGenerateColumns="False"
                                       CanUserAddRows="False"
@@ -944,6 +988,7 @@
                                     <DataGridTextColumn Header="Tipo"
                                                         Width="90" MinWidth="90"
                                                         Binding="{Binding TipoRiga}" />
+                                    <DataGridTextColumn Header="Tipo personale" Width="145" Binding="{Binding TipoPersonaleDescrizione}" />
                                     <DataGridTextColumn Header="Gruppo / ruolo"
                                                         Width="180" MinWidth="180"
                                                         Binding="{Binding GruppoRuolo}" />

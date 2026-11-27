@@ -20,10 +20,11 @@ public sealed class MonthlyFacsimile
     public bool IsAssistenza { get; init; }
 
     public static MonthlyFacsimile Assistenza(string period, IReadOnlyList<AssistenzaSmzRiepilogo> rows) =>
-        Build(true, period, rows.Select(row => new[] { row.Nominativo, "SI", "", row.Trentesimi.ToString(CultureInfo.CurrentCulture) }).ToList());
+        Build(true, period, rows.OrdinaPerQualifica(row => row.Qualifica, row => row.Nominativo, row => row.DataDecorrenzaQualifica)
+            .Select(row => new[] { row.QualificaDisplay, row.Nominativo, row.DateServizioDescrizione, row.GiornateImpiego.ToString(CultureInfo.CurrentCulture) }).ToList());
 
     public static MonthlyFacsimile FuoriSede(string period, IEnumerable<IndennitaFuoriSedeSummary> rows) =>
-        Build(false, period, rows.OrderBy(row => QualificaFormatter.GetChiaveOrdinamento(row.Qualifica)).ThenBy(row => row.Nominativo)
+        Build(false, period, rows.OrdinaPerQualifica(row => row.Qualifica, row => row.Nominativo, row => row.DataDecorrenzaQualifica)
             .Select(row => new[] { row.QualificaDisplay, row.Nominativo, row.DateServizioDescrizione, row.GiornateImpiego.ToString(CultureInfo.CurrentCulture) }).ToList());
 
     private static MonthlyFacsimile Build(bool assistenza, string period, List<string[]> rows)
@@ -42,6 +43,18 @@ public sealed class MonthlyFacsimile
         }
         var tables = body.Elements(W + "tbl").ToArray();
         var table = tables[0];
+        if (assistenza)
+        {
+            // Keep the assistance declaration, using the same table layout as the off-site form.
+            using var layout = typeof(MonthlyFacsimile).Assembly.GetManifestResourceStream("SMZ.PrintTemplates.IndennitaFuoriSede.docx")!;
+            using var layoutArchive = new ZipArchive(layout, ZipArchiveMode.Read);
+            var layoutDocument = XDocument.Load(layoutArchive.GetEntry("word/document.xml")!.Open());
+            table = new XElement(layoutDocument.Descendants(W + "tbl").First());
+            tables[0].ReplaceWith(table);
+            var headerCells = table.Elements(W + "tr").First().Elements(W + "tc").ToArray();
+            string[] labels = ["Qualifica", "Nome", "Giornate svolte", "Totale"];
+            for (var i = 0; i < labels.Length; i++) SetCellText(headerCells[i], labels[i]);
+        }
         var header = table.Elements(W + "tr").First();
         var rowTemplate = new XElement(table.Elements(W + "tr").Skip(1).First());
         var headers = header.Elements(W + "tc").Select(cell => string.Join("\n", cell.Elements(W + "p").Select(Text)).Trim()).ToArray();
@@ -54,21 +67,13 @@ public sealed class MonthlyFacsimile
         foreach (var pageBreak in body.Descendants(W + "lastRenderedPageBreak").ToArray()) pageBreak.Remove();
         foreach (var pageBreak in body.Descendants(W + "br").Where(e => (string?)e.Attribute(W + "type") == "page").ToArray()) pageBreak.Remove();
         if (rows.Count == 0) rows.Add([assistenza ? "Nessuna assistenza SMZ nel mese selezionato." : "Nessun servizio fuori sede nel mese selezionato.", "", "", ""]);
-        var rowsForWord = rows.ToList();
-        if (assistenza)
-            while (rowsForWord.Count < 5) rowsForWord.Add(["", "", "", ""]);
-        foreach (var values in rowsForWord)
+        foreach (var values in rows)
         {
             var row = new XElement(rowTemplate);
             var cells = row.Elements(W + "tc").ToArray();
             for (var i = 0; i < cells.Length; i++)
             {
-                var paragraph = cells[i].Element(W + "p") ?? new XElement(W + "p");
-                var properties = paragraph.Element(W + "pPr") is { } pp ? new XElement(pp) : null;
-                var runProperties = paragraph.Descendants(W + "rPr").FirstOrDefault() is { } rp ? new XElement(rp) : null;
-                cells[i].Elements().Where(e => e.Name != W + "tcPr").Remove();
-                cells[i].Add(new XElement(W + "p", properties, new XElement(W + "r", runProperties,
-                    new XElement(W + "t", new XAttribute(XNamespace.Xml + "space", "preserve"), values[i]))));
+                SetCellText(cells[i], values[i]);
             }
             var propertiesRow = row.Element(W + "trPr");
             if (propertiesRow is null) { propertiesRow = new XElement(W + "trPr"); row.AddFirst(propertiesRow); }
@@ -97,6 +102,16 @@ public sealed class MonthlyFacsimile
             Circular = paragraphs[circularIndex], Declaration = paragraphs.First(t => t.StartsWith("Il sottoscritto", StringComparison.Ordinal)),
             Headers = headers, Rows = rows,
         };
+    }
+
+    private static void SetCellText(XElement cell, string value)
+    {
+        var paragraph = cell.Element(W + "p") ?? new XElement(W + "p");
+        var properties = paragraph.Element(W + "pPr") is { } pp ? new XElement(pp) : null;
+        var runProperties = paragraph.Descendants(W + "rPr").FirstOrDefault() is { } rp ? new XElement(rp) : null;
+        cell.Elements().Where(e => e.Name != W + "tcPr").Remove();
+        cell.Add(new XElement(W + "p", properties, new XElement(W + "r", runProperties,
+            new XElement(W + "t", new XAttribute(XNamespace.Xml + "space", "preserve"), value))));
     }
 
     private static string Text(XElement element) => string.Concat(element.Descendants().Select(e =>
