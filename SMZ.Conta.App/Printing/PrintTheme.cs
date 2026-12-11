@@ -18,6 +18,12 @@ internal static class PrintTheme
 
     public const double BorderThickness = 0.85;
 
+    public static void ApplyPersonBackground(TableRow row, bool alternata)
+    {
+        foreach (var cell in row.Cells)
+            cell.Background = alternata ? AlternateRowBackground : Brushes.White;
+    }
+
     private static readonly Uri RepublicEmblemUri = new("pack://application:,,,/Assets/stemma-repubblica.png", UriKind.Absolute);
 
     public static Paragraph SectionTitle(string text, Thickness? margin = null) =>

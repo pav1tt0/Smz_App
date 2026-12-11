@@ -111,6 +111,8 @@ public sealed partial class PersonaleRepository
         using var connection = OpenConnection();
         using var transaction = connection.BeginTransaction();
 
+        ValidaImmersioniSanitari(connection, transaction, servizio);
+
         long servizioGiornalieroId;
         if (servizio.ServizioGiornalieroId == 0)
         {

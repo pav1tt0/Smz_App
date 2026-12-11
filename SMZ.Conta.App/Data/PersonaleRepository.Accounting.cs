@@ -87,7 +87,8 @@ public sealed partial class PersonaleRepository
             && !impieghiInterni.Add((riga.ChiavePersona, riga.ServizioGiornalieroId)));
 
         return righe
-            .OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica)
+            .OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica,
+                perId: item => item.OriginePersona == OriginePersonaReport.Interno ? item.PerId : null)
             .ThenBy(item => item.DataServizio)
             .ThenBy(item => item.NumeroOrdineServizio)
             .ThenBy(item => item.TipoRiga)

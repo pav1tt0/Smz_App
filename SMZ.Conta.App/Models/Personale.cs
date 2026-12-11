@@ -54,6 +54,9 @@ public sealed class Personale
 
     public bool IsProfiloSanitario => ProfiliPersonaleCatalogo.IsSanitario(ProfiloPersonale);
 
+    public bool IsTecnicoIperbarico => Abilitazioni.Any(item =>
+        string.Equals(item.Tipo?.Codice, "TECNICO_IPERBARICO", StringComparison.OrdinalIgnoreCase));
+
     public bool IsAttivo => string.Equals(
         StatoServizioPersonaleCatalogo.Normalizza(StatoServizio),
         StatoServizioPersonaleCatalogo.Attivo,

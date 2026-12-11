@@ -123,7 +123,7 @@ public sealed class AccessService
         }
 
         return result.OrdinaPerQualifica(item => item.Qualifica, item => item.DisplayName,
-            item => item.DataDecorrenzaQualifica, item => item.IsSanitario, item => item.RuoloSanitario).ToList();
+            item => item.DataDecorrenzaQualifica, item => item.IsSanitario, item => item.RuoloSanitario, perId: item => item.PerId).ToList();
     }
 
     public void CreateUser(int administratorPerId, int perId, AccessRole role, string temporaryPassword)

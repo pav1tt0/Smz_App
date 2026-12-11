@@ -64,6 +64,6 @@ public sealed partial class PersonaleRepository
             {
                 DateServizio = gruppo.SelectMany(row => row.DateServizio).Distinct().Order().ToArray(),
             })
-            .OrdinaPerQualifica(row => row.Qualifica, row => row.Nominativo, row => row.DataDecorrenzaQualifica).ToList();
+            .OrdinaPerQualifica(row => row.Qualifica, row => row.Nominativo, row => row.DataDecorrenzaQualifica, perId: row => row.PerId).ToList();
     }
 }

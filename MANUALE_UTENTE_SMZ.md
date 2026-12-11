@@ -85,7 +85,11 @@ Gli indicatori colorati distinguono appuntamenti, scadenze, scadenze superate e 
 
 Usare i filtri disponibili, fra cui cognome, abilitazione e visite entro una data. **Cerca** applica la ricerca e **Pulisci** azzera i filtri. **Apri scheda** apre il nominativo; **Nuovo** prepara una nuova scheda.
 
-Il personale è sempre ordinato per qualifica, dalla più alta alla più bassa. Negli elenchi anagrafici e nei selettori del servizio, a parità di qualifica viene prima la decorrenza più anziana, poi cognome e nome.
+Il personale è sempre ordinato per qualifica, dalla più alta alla più bassa. A parità di qualifica viene prima la decorrenza più anziana; a parità anche di decorrenza si applica l'eventuale precedenza concordata, poi cognome e nome. L'ordine vale anche nei servizi, nei report e nelle stampe.
+
+Per i Vice Sovrintendenti con decorrenza **01/01/2022**, la precedenza concordata è **Mario Giambalvo → Luca Deferrari → Nicola Smeraldi**. È collegata ai rispettivi PerID e vale soltanto per quella qualifica e decorrenza: se cambiano, si applica nuovamente l'ordinamento ordinario. Ulteriori casi di parità possono essere concordati e aggiunti al programma.
+
+Negli elenchi del personale e nei prospetti, le righe dello stesso dipendente mantengono lo stesso sfondo. Il bianco e il grigio chiaro si alternano tra dipendenti, anche nelle stampe e nei prospetti Excel e Word. Nei dettagli di contabilità e report il criterio viene aggiornato dopo filtri e ordinamenti.
 
 La scheda contiene dati anagrafici, recapiti, stato di servizio, qualifica e decorrenza, abilitazioni, visite mediche e attagliamento. Compilare i campi richiesti e premere **Salva**. Le modifiche dell'editor devono essere salvate esplicitamente.
 
@@ -171,7 +175,11 @@ Usare **Aggiungi immersione** per creare una o più immersioni. Per ciascuna com
 
 Gli incarichi previsti sono **Direttore immersione**, **Operatore soccorso**, **Assistenza BLSD** e **Assistenza sanitaria**. Le assegnazioni vengono riportate nel **Dettaglio contabile SMZ**: la colonna **Immersione** mostra i numeri e la colonna **Ruolo** le descrizioni complete. Più incarichi vengono mostrati su righe corrispondenti.
 
-Per chi si immerge, scegliere il numero dell'immersione e compilare apparato, profondità, fascia, ore e categoria. Se una persona svolge un incarico in un'immersione e si immerge in un'altra, la scelta come **Operatore subacqueo** resta separata dall'incarico. Le immersioni nelle quali svolge direzione o assistenza sono escluse da quella scelta. I sanitari incaricati sono mostrati per consultazione.
+Per chi si immerge, scegliere il numero dell'immersione e compilare apparato, profondità, fascia, ore e categoria. Se una persona svolge un incarico in un'immersione e si immerge in un'altra, la scelta come **Operatore subacqueo** resta separata dall'incarico. Le immersioni nelle quali svolge direzione o assistenza sono escluse da quella scelta. I sanitari incaricati senza abilitazione Tecnico iperbarico sono mostrati per consultazione.
+
+Il personale con profilo **Sanitario** e abilitazione **Tecnico iperbarico** può partecipare come **Operatore C.I.** alle sole immersioni in camera iperbarica. Il profilo, il ruolo Infermiere/Medico e la qualifica restano quelli dell'anagrafica. Nel dettaglio contabile sono disponibili soltanto apparato **C.I.** e categoria **ORE C.I.**: scegliere il numero dell'immersione e compilare profondità e ore effettive. Per esempio, l'infermiere può assistere la prima immersione e partecipare in C.I. alla seconda, assegnando l'assistenza della seconda a un'altra persona. Non può svolgere un incarico di assistenza e partecipare in C.I. nella stessa immersione.
+
+Le partecipazioni C.I. del sanitario compaiono nella contabilità immersioni con le tariffe C.I., nel registro, nei report e nel libretto personale. Il riepilogo Assistenza SMZ continua a conteggiare le giornate di presenza secondo la regola esistente, una sola volta per data.
 
 ### Ore individuali e riepiloghi
 

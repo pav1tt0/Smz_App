@@ -64,12 +64,18 @@ internal static partial class Program
             Run("registro ordinato per qualifica e decorrenza anche in stampa", TestOrdineRegistroDecorrenza);
             Run("libretto storico personale separato dagli esterni", TestLibrettoSommozzatore);
             Run("personale ordinato per qualifica in elenchi e servizi", TestOrdinePersonalePerQualifica);
+            Run("precedenze concordate solo per qualifica, decorrenza e PerID", TestPrecedenzePersonaleParita);
+            Run("precedenze in servizi, chiusure, report, stampe ed esportazioni", TestPrecedenzePersonaleServizi);
+            Run("sfondi per dipendente: filtri, ordinamenti e righe virtualizzate", TestFascePersonaleSchermate);
+            Run("sfondi per dipendente: registro, contabilita, Excel e Word", TestFascePersonaleProspetti);
             Run("personale su due colonne in ordine verticale", TestPersonaleColonneVerticali);
             Run("tre natanti salvati riaperti stampati e scambiati", TestTreNatantiServizio);
             Run("scelta immersione nel riepilogo e riapertura", TestSceltaImmersioneRiepilogo);
             Run("ore individuali conservate dopo salvataggio e riapertura", TestOreIndividualiServizio);
             Run("numeri e descrizioni degli incarichi nel riepilogo", TestIncarichiNelRiepilogo);
             Run("incarico e partecipazione in immersioni diverse", TestIncaricoEPartecipazioneSeparati);
+            Run("sanitario tecnico iperbarico: assistenza e C.I. in immersioni diverse", TestSanitarioAssistenzaECamera);
+            Run("sanitario: vincoli C.I., abilitazione e incarichi al salvataggio", TestSanitarioCameraVincoli);
             Run("tariffe finali in riepilogo e mensile per interni ed esterni", TestTariffeFinaliImmersioni);
             Run("tariffe personalizzate senza doppi coefficienti", TestTariffeFinaliPersonalizzate);
             Run("aggiornamento del solo catalogo tariffario originale", TestAggiornamentoTariffeOriginali);

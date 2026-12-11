@@ -631,6 +631,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 throw new InvalidOperationException($"Immersione {immersione.NumeroImmersione}: selezionare la categoria contabile per {row.Nominativo}.");
             }
 
+            if (TrovaOperatoreServizio(row.PerId) is { IsProfiloSanitario: true } sanitario)
+                RegoleImmersioneSanitario.Valida(sanitario.IsTecnicoIperbarico,
+                    row.TipologiaImmersioneOperativa.Codice, row.CategoriaContabileOre.Codice,
+                    IsOperatoreInRuoloImmersione(immersione, row.PerId), row.Nominativo);
+
             items.Add(new ServizioPartecipanteImmersione
             {
                 ServizioPartecipanteId = row.PerId,

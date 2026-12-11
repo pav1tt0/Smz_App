@@ -151,7 +151,7 @@
 
                                 <DataGrid Grid.Row="3"
                                           Margin="0,16,0,0"
-                                          ItemsSource="{Binding ContabilitaSmzItems}"
+                                          infra:PersonaleRowBackgroundBehavior.KeyPath="PerId" ItemsSource="{Binding ContabilitaSmzItems}"
                                           AutoGenerateColumns="False"
                                           CanUserAddRows="False"
                                           IsReadOnly="True"

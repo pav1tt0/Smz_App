@@ -111,10 +111,14 @@ public static class QualificaFormatter
     public static IOrderedEnumerable<T> OrdinaPerQualifica<T>(this IEnumerable<T> source,
         Func<T, string?> qualifica, Func<T, string?> nominativo,
         Func<T, DateOnly?>? decorrenza = null, Func<T, bool>? sanitario = null,
-        Func<T, string?>? ruoloSanitario = null) =>
+        Func<T, string?>? ruoloSanitario = null, Func<T, int?>? perId = null) =>
         source.OrderBy(item => GetChiaveOrdinamento(qualifica(item), decorrenza?.Invoke(item),
                 sanitario?.Invoke(item) ?? false, ruoloSanitario?.Invoke(item)))
+            .ThenBy(item => GetOrdineParita(qualifica(item), decorrenza?.Invoke(item), perId?.Invoke(item)))
             .ThenBy(nominativo, StringComparer.CurrentCultureIgnoreCase);
+
+    public static int GetOrdineParita(string? qualifica, DateOnly? decorrenza, int? perId) =>
+        PrecedenzePersonale.GetOrdine(NormalizzaPerOrdinamento(qualifica), decorrenza, perId);
 
     private static string NormalizzaPerOrdinamento(string? qualifica)
     {

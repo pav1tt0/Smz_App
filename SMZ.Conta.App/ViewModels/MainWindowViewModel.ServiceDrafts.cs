@@ -23,18 +23,25 @@ public sealed partial class MainWindowViewModel : ObservableObject
             .SearchPersonale(string.Empty, null, null)
             .Where(item => item.IsUtilizzabileInData(dataServizioOperativa))
             .OrdinaPerQualifica(item => item.Qualifica, item => $"{item.Cognome} {item.Nome}",
-                item => item.DataDecorrenzaQualifica, item => item.IsProfiloSanitario, item => item.RuoloSanitario)
+                item => item.DataDecorrenzaQualifica, item => item.IsProfiloSanitario, item => item.RuoloSanitario, perId: item => item.PerId)
             .ToList();
 
         var selezioniEsistenti = preserveSelections
             ? ServizioPartecipantiBozza.ToDictionary(item => item.PerId)
             : new Dictionary<int, ServizioPartecipanteDraftViewModel>();
+        var sanitariConStoricoCi = preserveSelections
+            ? OperatoriServizioDisponibili.Where(item => item.HaPartecipazioniCiSalvate).Select(item => item.PerId).ToHashSet()
+            : [];
 
         OperatoriServizioDisponibili.Clear();
         OperatoriServizioDisponibili.Add(OperatoreVuoto);
         foreach (var personale in personaleAttivo)
         {
-            OperatoriServizioDisponibili.Add(PersonaleListItemViewModel.FromModel(personale));
+            // SearchPersonale returns the anagraphic fields only; load qualifications for sanitari.
+            var completo = personale.IsProfiloSanitario ? _repository.GetPersonaleById(personale.PerId) ?? personale : personale;
+            var operatore = PersonaleListItemViewModel.FromModel(completo);
+            operatore.HaPartecipazioniCiSalvate = sanitariConStoricoCi.Contains(personale.PerId);
+            OperatoriServizioDisponibili.Add(operatore);
         }
 
         ServizioPartecipantiBozza.Clear();
@@ -246,10 +253,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ServizioPartecipantiBozza
             .Where(item => item.Presente)
             .Select(item => TrovaOperatoreServizio(item.PerId))
-            .Where(item => item is not null && !ProfiliPersonaleCatalogo.IsSanitario(item.ProfiloPersonale))
+            .Where(item => item is not null && (!item.IsProfiloSanitario || item.SoloCameraIperbarica))
             .Cast<PersonaleListItemViewModel>()
             .OrdinaPerQualifica(item => item.Qualifica, item => $"{item.Cognome} {item.Nome}",
-                item => item.DataDecorrenzaQualifica, item => item.IsProfiloSanitario, item => item.RuoloSanitario)
+                item => item.DataDecorrenzaQualifica, item => item.IsProfiloSanitario, item => item.RuoloSanitario, perId: item => item.PerId)
             .ToList();
 
     private List<OperatoreSubServizioDraft> GetOperatoriSubPresentiOrdinati()
@@ -282,6 +289,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             .Concat(esterni)
             .OrderBy(item => item.Ordine)
             .ThenBy(item => GetOrdineDecorrenzaQualifica(item.DataDecorrenzaQualifica))
+            .ThenBy(item => QualificaFormatter.GetOrdineParita(item.Qualifica, item.DataDecorrenzaQualifica,
+                item.IsEsterno ? null : item.PerId))
             .ThenBy(item => item.CognomeNome)
             .ToList();
     }
@@ -298,7 +307,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             var existing = ServizioPartecipazioniContabiliUnicheBozza.ToDictionary(item => item.PerId);
             var sanitariIncaricati = OperatoriServizioPresentiDisponibili
-                .Where(item => item.PerId > 0 && item.IsProfiloSanitario
+                .Where(item => item.PerId > 0 && item.IsProfiloSanitario && !item.SoloCameraIperbarica
                     && ServizioImmersioniBozza.Any(immersione => IsOperatoreInRuoloImmersione(immersione, item.PerId)))
                 .ToList();
             var operatoriSmzPresenti = GetOperatoriSubPresentiOrdinati()
@@ -308,6 +317,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
                     $"{item.Cognome} {item.Nome}".Trim())))
                 .OrderBy(item => item.Ordine)
                 .ThenBy(item => GetOrdineDecorrenzaQualifica(item.DataDecorrenzaQualifica))
+                .ThenBy(item => QualificaFormatter.GetOrdineParita(item.Qualifica, item.DataDecorrenzaQualifica,
+                    item.IsEsterno ? null : item.PerId))
                 .ThenBy(item => item.CognomeNome).ToList();
             var orderedRows = new List<ServizioPartecipanteImmersioneUnicoDraftViewModel>();
 
@@ -325,6 +336,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 row.Nominativo = operatore.Nominativo;
                 row.IsEsterno = operatore.IsEsterno;
                 row.Reparto = operatore.Reparto;
+                row.SoloCameraIperbarica = !operatore.IsEsterno && TrovaOperatoreServizio(operatore.PerId)?.SoloCameraIperbarica == true;
+                var tipologie = TipologieImmersioneOperativeCatalogo
+                    .Where(item => !row.SoloCameraIperbarica || item.Codice == "CI").ToList();
+                var categorie = CategorieContabiliOreCatalogo
+                    .Where(item => !row.SoloCameraIperbarica || item.Codice == "CI").ToList();
+                if (!row.TipologieDisponibili.SequenceEqual(tipologie)) SostituisciCollection(row.TipologieDisponibili, tipologie);
+                if (!row.CategorieDisponibili.SequenceEqual(categorie)) SostituisciCollection(row.CategorieDisponibili, categorie);
                 var incarichi = operatore.IsEsterno ? [] : BuildRuoliImmersioneDisplay(operatore.PerId);
                 row.NumeriImmersioneRuolo = string.Join(Environment.NewLine, incarichi.Select(item => item.Numero));
                 row.RuoliImmersione = operatore.IsEsterno ? "Altro reparto" : string.Join(Environment.NewLine, incarichi.Select(item => item.Ruolo));
@@ -952,6 +970,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         var righeSuccessive = ServizioPartecipazioniContabiliUnicheBozza
             .Skip(indiceOrigine + 1)
+            .Where(item => !item.IsSoloAssistenza)
+            .Where(item => !item.SoloCameraIperbarica ||
+                (origine.TipologiaImmersioneOperativa?.Codice == "CI" && item.NumeroImmersione == origine.NumeroImmersione))
             .ToList();
         if (righeSuccessive.Count == 0)
         {
@@ -964,6 +985,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             foreach (var row in righeSuccessive)
             {
                 if (propertyName == nameof(ServizioPartecipanteImmersioneUnicoDraftViewModel.TipologiaImmersioneOperativa)
+                    && (!row.SoloCameraIperbarica || origine.TipologiaImmersioneOperativa?.Codice == "CI")
                     && row.TipologiaImmersioneOperativa is null)
                 {
                     row.TipologiaImmersioneOperativa = origine.TipologiaImmersioneOperativa;
@@ -985,6 +1007,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                     row.OreImmersione = origine.OreImmersione;
                 }
                 else if (propertyName == nameof(ServizioPartecipanteImmersioneUnicoDraftViewModel.CategoriaContabileOre)
+                    && (!row.SoloCameraIperbarica || origine.CategoriaContabileOre?.Codice == "CI")
                     && row.CategoriaContabileOre is null)
                 {
                     row.CategoriaContabileOre = origine.CategoriaContabileOre;
@@ -1144,7 +1167,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             .Where(item => item is not null)
             .Cast<PersonaleListItemViewModel>()
             .OrdinaPerQualifica(item => item.Qualifica, item => $"{item.Cognome} {item.Nome}",
-                item => item.DataDecorrenzaQualifica, item => item.IsProfiloSanitario, item => item.RuoloSanitario)
+                item => item.DataDecorrenzaQualifica, item => item.IsProfiloSanitario, item => item.RuoloSanitario, perId: item => item.PerId)
             .ToList();
 
         OperatoriServizioPresentiDisponibili.Clear();
@@ -1172,7 +1195,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ServizioResponsabileSelezionato = OperatoriServizioPresentiDisponibili
             .Where(item => item.PerId > 0)
             .OrdinaPerQualifica(item => item.Qualifica, item => $"{item.Cognome} {item.Nome}",
-                item => item.DataDecorrenzaQualifica, item => item.IsProfiloSanitario, item => item.RuoloSanitario)
+                item => item.DataDecorrenzaQualifica, item => item.IsProfiloSanitario, item => item.RuoloSanitario, perId: item => item.PerId)
             .FirstOrDefault();
     }
 

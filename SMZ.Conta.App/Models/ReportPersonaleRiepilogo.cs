@@ -4,6 +4,8 @@ namespace SMZ.Conta.App.Models;
 
 public sealed class ReportPersonaleRiepilogo
 {
+    public int? PerId { get; init; }
+    public ChiavePersonaReport? ChiavePersona { get; init; }
     public required string Qualifica { get; init; }
     public DateOnly? DataDecorrenzaQualifica { get; init; }
     public required string Nominativo { get; init; }
@@ -26,6 +28,8 @@ public sealed class ReportPersonaleRiepilogo
                 .ThenByDescending(riga => riga.ServizioGiornalieroId).First();
             return new ReportPersonaleRiepilogo
             {
+                PerId = persona.OriginePersona == OriginePersonaReport.Interno ? persona.PerId : null,
+                ChiavePersona = persona.ChiavePersona,
                 Qualifica = persona.Qualifica, DataDecorrenzaQualifica = persona.DataDecorrenzaQualifica,
                 Nominativo = persona.Nominativo, TipoPersonaleDescrizione = persona.TipoPersonaleDescrizione,
                 DateServizio = gruppo.Select(riga => riga.DataServizio).Distinct().Order().ToArray(),
@@ -34,6 +38,7 @@ public sealed class ReportPersonaleRiepilogo
                 OreOperatori = gruppo.Sum(riga => riga.OreImmersione),
             };
         })
-        .OrdinaPerQualifica(persona => persona.Qualifica, persona => persona.Nominativo, persona => persona.DataDecorrenzaQualifica)
+        .OrdinaPerQualifica(persona => persona.Qualifica, persona => persona.Nominativo,
+            persona => persona.DataDecorrenzaQualifica, perId: persona => persona.PerId)
         .ThenBy(persona => persona.TipoPersonaleDescrizione, StringComparer.CurrentCultureIgnoreCase).ToArray();
 }

@@ -17,18 +17,26 @@ public sealed class MonthlyFacsimile
     public required string Declaration { get; init; }
     public required string[] Headers { get; init; }
     public required IReadOnlyList<string[]> Rows { get; init; }
+    public IReadOnlyList<bool> RigheAlternate { get; init; } = [];
     public bool IsAssistenza { get; init; }
 
+    private sealed record RigaFacsimile(object ChiavePersona, string[] Valori);
+
     public static MonthlyFacsimile Assistenza(string period, IReadOnlyList<AssistenzaSmzRiepilogo> rows) =>
-        Build(true, period, rows.OrdinaPerQualifica(row => row.Qualifica, row => row.Nominativo, row => row.DataDecorrenzaQualifica)
-            .Select(row => new[] { row.QualificaDisplay, row.Nominativo, row.DateServizioDescrizione, row.GiornateImpiego.ToString(CultureInfo.CurrentCulture) }).ToList());
+        Build(true, period, rows.OrdinaPerQualifica(row => row.Qualifica, row => row.Nominativo, row => row.DataDecorrenzaQualifica, perId: row => row.PerId)
+            .Select(row => new RigaFacsimile(row.PerId is > 0 ? row.PerId.Value : (object)row.Nominativo.Trim().ToUpperInvariant(),
+                [row.QualificaDisplay, row.Nominativo, row.DateServizioDescrizione, row.GiornateImpiego.ToString(CultureInfo.CurrentCulture)])).ToList());
 
     public static MonthlyFacsimile FuoriSede(string period, IEnumerable<IndennitaFuoriSedeSummary> rows) =>
-        Build(false, period, rows.OrdinaPerQualifica(row => row.Qualifica, row => row.Nominativo, row => row.DataDecorrenzaQualifica)
-            .Select(row => new[] { row.QualificaDisplay, row.Nominativo, row.DateServizioDescrizione, row.GiornateImpiego.ToString(CultureInfo.CurrentCulture) }).ToList());
+        Build(false, period, rows.OrdinaPerQualifica(row => row.Qualifica, row => row.Nominativo, row => row.DataDecorrenzaQualifica, perId: row => row.PerId)
+            .Select(row => new RigaFacsimile(row.PerId,
+                [row.QualificaDisplay, row.Nominativo, row.DateServizioDescrizione, row.GiornateImpiego.ToString(CultureInfo.CurrentCulture)])).ToList());
 
-    private static MonthlyFacsimile Build(bool assistenza, string period, List<string[]> rows)
+    private static MonthlyFacsimile Build(bool assistenza, string period, List<RigaFacsimile> sourceRows)
     {
+        var rows = sourceRows.Select(row => row.Valori).ToList();
+        var alternanza = new AlternanzaPersone<object>();
+        var righeAlternate = sourceRows.Select(row => alternanza.IsAlternata(row.ChiavePersona)).ToList();
         var name = assistenza ? "AssistenzaSmz" : "IndennitaFuoriSede";
         using var template = typeof(MonthlyFacsimile).Assembly.GetManifestResourceStream($"SMZ.PrintTemplates.{name}.docx")
             ?? throw new InvalidOperationException("Facsimile mensile non disponibile.");
@@ -66,14 +74,26 @@ public sealed class MonthlyFacsimile
         foreach (var extra in tables.Skip(1)) extra.Remove();
         foreach (var pageBreak in body.Descendants(W + "lastRenderedPageBreak").ToArray()) pageBreak.Remove();
         foreach (var pageBreak in body.Descendants(W + "br").Where(e => (string?)e.Attribute(W + "type") == "page").ToArray()) pageBreak.Remove();
-        if (rows.Count == 0) rows.Add([assistenza ? "Nessuna assistenza SMZ nel mese selezionato." : "Nessun servizio fuori sede nel mese selezionato.", "", "", ""]);
-        foreach (var values in rows)
+        if (rows.Count == 0)
         {
+            rows.Add([assistenza ? "Nessuna assistenza SMZ nel mese selezionato." : "Nessun servizio fuori sede nel mese selezionato.", "", "", ""]);
+            righeAlternate.Add(false);
+        }
+        for (var rowIndex = 0; rowIndex < rows.Count; rowIndex++)
+        {
+            var values = rows[rowIndex];
             var row = new XElement(rowTemplate);
             var cells = row.Elements(W + "tc").ToArray();
             for (var i = 0; i < cells.Length; i++)
             {
                 SetCellText(cells[i], values[i]);
+                var cellProperties = cells[i].Element(W + "tcPr");
+                if (cellProperties is null) { cellProperties = new XElement(W + "tcPr"); cells[i].AddFirst(cellProperties); }
+                cellProperties.Elements(W + "shd").Remove();
+                var shading = new XElement(W + "shd", new XAttribute(W + "val", "clear"),
+                    new XAttribute(W + "color", "auto"), new XAttribute(W + "fill", righeAlternate[rowIndex] ? "F8FAFC" : "FFFFFF"));
+                if (cellProperties.Element(W + "vAlign") is { } alignment) alignment.AddBeforeSelf(shading);
+                else cellProperties.Add(shading);
             }
             var propertiesRow = row.Element(W + "trPr");
             if (propertiesRow is null) { propertiesRow = new XElement(W + "trPr"); row.AddFirst(propertiesRow); }
@@ -100,7 +120,7 @@ public sealed class MonthlyFacsimile
             Docx = output.ToArray(), Emblem = emblem.ToArray(), IsAssistenza = assistenza,
             Subject = Regex.Replace(string.Join(" ", paragraphs.Skip(subjectStart).Take(circularIndex - subjectStart)), @"\s+", " "),
             Circular = paragraphs[circularIndex], Declaration = paragraphs.First(t => t.StartsWith("Il sottoscritto", StringComparison.Ordinal)),
-            Headers = headers, Rows = rows,
+            Headers = headers, Rows = rows, RigheAlternate = righeAlternate,
         };
     }
 

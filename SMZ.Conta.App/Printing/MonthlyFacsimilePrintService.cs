@@ -61,6 +61,8 @@ public static class MonthlyFacsimilePrintService
         for (var i = 0; i < model.Rows.Count; i++)
         {
             var row = BuildRow(model.Rows[i], tableWidth, false);
+            row.Background = (i < model.RigheAlternate.Count ? model.RigheAlternate[i] : i % 2 != 0)
+                ? PrintTheme.AlternateRowBackground : Brushes.White;
             row.Measure(new Size(tableWidth, double.PositiveInfinity));
             var reserve = i == model.Rows.Count - 1 ? footerHeight : 0;
             if (used + row.DesiredSize.Height + reserve > available)

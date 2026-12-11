@@ -588,7 +588,7 @@
                                                 </infra:AdaptiveUniformGrid>
                                                 <ItemsControl x:Name="ServizioPersonaleSelezione"
                                                               ItemsSource="{Binding ServizioPartecipantiBozza}"
-                                                              AlternationCount="4"
+                                                              AlternationCount="2"
                                                               infra:MouseWheelScrollViewerBehavior.ForwardToParent="True">
                                                     <ItemsControl.ItemsPanel>
                                                         <ItemsPanelTemplate>
@@ -602,10 +602,7 @@
                                                                     <Style TargetType="Border">
                                                                         <Setter Property="Background" Value="White" />
                                                                         <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="2">
-                                                                                <Setter Property="Background" Value="#F8FAFC" />
-                                                                            </DataTrigger>
-                                                                            <DataTrigger Binding="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="3">
+                                                                            <DataTrigger Binding="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="1">
                                                                                 <Setter Property="Background" Value="#F8FAFC" />
                                                                             </DataTrigger>
                                                                         </Style.Triggers>
@@ -1021,7 +1018,7 @@
                                                            VerticalAlignment="Center" />
                                             </DockPanel>
                                             <TextBlock Margin="0,4,0,0"
-                                                       Text="Immersione e ruolo di direttori e assistenti sono riportati automaticamente dalle scelte sopra. Per gli operatori in immersione scegli il numero e compila apparato, profondita, ore e categoria."
+                                                       Text="Immersione e ruolo di direttori e assistenti sono riportati automaticamente dalle scelte sopra. Per gli operatori in immersione scegli il numero e compila apparato, profondita, ore e categoria. I sanitari con abilitazione Tecnico iperbarico possono partecipare solo in C.I., in un'immersione diversa dai propri incarichi di assistenza."
                                                        Foreground="{DynamicResource AppMutedTextBrush}"
                                                        TextWrapping="Wrap" />
 
@@ -1072,7 +1069,7 @@
                                                             <DataTemplate>
                                                                 <StackPanel>
                                                                     <TextBlock Text="{Binding RuoliImmersione}" LineHeight="20" ToolTip="{Binding RuoliImmersione}" />
-                                                                    <TextBlock Text="Operatore subacqueo" Margin="0,6,0,0" MinHeight="28" VerticalAlignment="Center"
+                                                                    <TextBlock Text="{Binding RuoloOperatoreDisplay}" Margin="0,6,0,0" MinHeight="28" VerticalAlignment="Center"
                                                                                Visibility="{Binding MostraRuoloOperatore, Converter={StaticResource BoolToVisibilityConverter}}" />
                                                                 </StackPanel>
                                                             </DataTemplate>
@@ -1082,7 +1079,7 @@
                                                                             Width="120" MinWidth="120">
                                                         <DataGridTemplateColumn.CellTemplate>
                                                             <DataTemplate>
-                                                                <ComboBox ItemsSource="{Binding DataContext.TipologieImmersioneOperativeCatalogo, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                <ComboBox ItemsSource="{Binding TipologieDisponibili}"
                                                                           SelectedItem="{Binding TipologiaImmersioneOperativa, UpdateSourceTrigger=PropertyChanged}"
                                                                           DisplayMemberPath="Descrizione" />
                                                             </DataTemplate>
@@ -1120,7 +1117,7 @@
                                                                             Width="96" MinWidth="96">
                                                         <DataGridTemplateColumn.CellTemplate>
                                                             <DataTemplate>
-                                                                <ComboBox ItemsSource="{Binding DataContext.CategorieContabiliOreCatalogo, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                <ComboBox ItemsSource="{Binding CategorieDisponibili}"
                                                                           SelectedItem="{Binding CategoriaContabileOre, UpdateSourceTrigger=PropertyChanged}"
                                                                           DisplayMemberPath="Descrizione" />
                                                             </DataTemplate>

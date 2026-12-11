@@ -393,7 +393,7 @@
                                 </WrapPanel>
 
                                 <DataGrid Grid.Row="2" Margin="0,16,0,0"
-                                          ItemsSource="{Binding AccessUsers}"
+                                          infra:PersonaleRowBackgroundBehavior.KeyPath="PerId" ItemsSource="{Binding AccessUsers}"
                                           SelectedItem="{Binding SelectedAccessUser}"
                                           AutoGenerateColumns="False" CanUserAddRows="False"
                                           IsReadOnly="True" HeadersVisibility="Column" RowHeaderWidth="0"

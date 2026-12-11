@@ -131,7 +131,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         ContabilitaSanitariItems.Clear();
         foreach (var item in snapshot.Sanitari.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo,
-                     item => item.DataDecorrenzaQualifica, _ => true, item => item.RuoloSanitario))
+                     item => item.DataDecorrenzaQualifica, _ => true, item => item.RuoloSanitario, perId: item => item.PerId))
         {
             ContabilitaSanitariItems.Add(item);
         }
@@ -234,7 +234,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         ContabilitaSmzItems.Clear();
         foreach (var item in items
-                     .OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica)
+                     .OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica, perId: item => item.PerId)
                      .ThenBy(item => item.DataServizio)
                      .ThenBy(item => item.NumeroOrdineServizio)
                      .ThenBy(item => item.Apparato)
@@ -400,7 +400,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         ReportPersonaleItems.Clear();
         foreach (var item in items
-                     .OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica)
+                     .OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica,
+                         perId: item => item.OriginePersona == OriginePersonaReport.Interno ? item.PerId : null)
                      .ThenBy(item => item.DataServizio)
                      .ThenBy(item => item.NumeroOrdineServizio)
                      .ThenBy(item => item.TipoRiga)
@@ -521,7 +522,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
             var periodo = $"{ContabilitaMeseSelezionato.Descrizione} {ContabilitaAnnoSelezionato}";
             foreach (var item in ContabilitaSmzItems
-                         .OrdinaPerQualifica(x => x.Qualifica, x => x.Nominativo, x => x.DataDecorrenzaQualifica)
+                         .OrdinaPerQualifica(x => x.Qualifica, x => x.Nominativo, x => x.DataDecorrenzaQualifica, perId: x => x.PerId)
                          .ThenBy(x => x.DataServizio)
                          .ThenBy(x => x.NumeroOrdineServizio)
                          .ThenBy(x => x.Apparato)
@@ -743,7 +744,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         var groups = ContabilitaSmzItems
             .GroupBy(item => new { item.PerId, item.Cognome, item.Nome, item.Qualifica })
             .OrdinaPerQualifica(group => group.Key.Qualifica, group => $"{group.Key.Cognome} {group.Key.Nome}",
-                group => group.First().DataDecorrenzaQualifica)
+                group => group.First().DataDecorrenzaQualifica, perId: group => group.Key.PerId)
             .ToList();
 
         if (groups.Count == 0)
@@ -753,6 +754,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         decimal totaleGenerale = 0;
+        var alternanza = new AlternanzaPersone<int>();
         foreach (var group in groups)
         {
             var righeOperatore = BuildRigheMensiliOperatore(group)
@@ -765,12 +767,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
             var totaleOperatore = righeOperatore.Sum(item => item.Importo);
             totaleGenerale += totaleOperatore;
+            var alternata = alternanza.IsAlternata(group.Key.PerId);
             for (var index = 0; index < righeOperatore.Count; index++)
             {
                 var riga = righeOperatore[index];
                 var isUltimaRigaOperatore = index == righeOperatore.Count - 1;
-                var textStyle = isUltimaRigaOperatore ? 9 : 5;
-                var numberStyle = isUltimaRigaOperatore ? 10 : 6;
+                var textStyle = alternata ? (isUltimaRigaOperatore ? 13 : 11) : (isUltimaRigaOperatore ? 9 : 5);
+                var numberStyle = alternata ? (isUltimaRigaOperatore ? 14 : 12) : (isUltimaRigaOperatore ? 10 : 6);
                 var cells = new List<string>
                 {
                     TextCell(rowIndex, 1, index == 0 ? QualificaFormatter.AbbreviaPerVisualizzazione(group.Key.Qualifica) : string.Empty, textStyle),
@@ -974,17 +977,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
         table.RowGroups.Add(new TableRowGroup());
         AddPrintHeader(table, "Qual", "Cognome e Nome", "Appar.", "Prof.", "Tariffa", "ORE ORD", "ORE ADD", "ORE SPER", "ORE C.I.", "Importo", "Med. Rag.", "TOTALE");
+        var alternanza = new AlternanzaPersone<int>();
         foreach (var group in ContabilitaSmzItems
                      .GroupBy(item => new { item.PerId, item.Cognome, item.Nome, item.Qualifica })
                      .OrdinaPerQualifica(item => item.Key.Qualifica, item => $"{item.Key.Cognome} {item.Key.Nome}",
-                         item => item.First().DataDecorrenzaQualifica))
+                         item => item.First().DataDecorrenzaQualifica, perId: item => item.Key.PerId))
         {
             var righe = BuildRigheMensiliOperatore(group).Where(HasValoriContabili).ToList();
+            if (righe.Count == 0) continue;
+            var alternata = alternanza.IsAlternata(group.Key.PerId);
             var totale = righe.Sum(item => item.Importo);
             for (var index = 0; index < righe.Count; index++)
             {
                 var item = righe[index];
-                AddPrintRow(table,
+                var rigaStampa = AddPrintRow(table,
                     index == 0 ? QualificaFormatter.AbbreviaPerVisualizzazione(group.Key.Qualifica) : string.Empty,
                     index == 0 ? $"{group.Key.Cognome} {group.Key.Nome}".Trim() : string.Empty,
                     item.Apparato,
@@ -997,6 +1003,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                     FormatDecimal(item.Importo),
                     string.Empty,
                     index == righe.Count - 1 ? FormatDecimal(totale) : string.Empty);
+                PrintTheme.ApplyPersonBackground(rigaStampa, alternata);
             }
         }
 
@@ -1021,7 +1028,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         table.RowGroups[0].Rows.Add(row);
     }
 
-    private static void AddPrintRow(Table table, params string[] values)
+    private static TableRow AddPrintRow(Table table, params string[] values)
     {
         var row = new TableRow();
         var rowIndex = table.RowGroups[0].Rows.Count;
@@ -1031,6 +1038,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         table.RowGroups[0].Rows.Add(row);
+        return row;
     }
 
     private static void AddPrintTotalRow(Table table, params string[] values)
@@ -1138,10 +1146,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
             <font><b/><sz val="14"/><name val="Calibri"/></font>
             <font><b/><sz val="10"/><name val="Calibri"/></font>
           </fonts>
-          <fills count="3">
+          <fills count="4">
             <fill><patternFill patternType="none"/></fill>
             <fill><patternFill patternType="gray125"/></fill>
             <fill><patternFill patternType="solid"><fgColor rgb="FFD9EAF7"/><bgColor indexed="64"/></patternFill></fill>
+            <fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/><bgColor indexed="64"/></patternFill></fill>
           </fills>
           <borders count="3">
             <border><left/><right/><top/><bottom/><diagonal/></border>
@@ -1149,7 +1158,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             <border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="medium"><color auto="1"/></bottom><diagonal/></border>
           </borders>
           <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-          <cellXfs count="11">
+          <cellXfs count="15">
             <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
             <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center"/></xf>
             <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center"/></xf>
@@ -1161,6 +1170,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
             <xf numFmtId="2" fontId="2" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="right"/></xf>
             <xf numFmtId="0" fontId="0" fillId="0" borderId="2" xfId="0"/>
             <xf numFmtId="2" fontId="0" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="right"/></xf>
+            <xf numFmtId="0" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1"/>
+            <xf numFmtId="2" fontId="0" fillId="3" borderId="1" xfId="0" applyFill="1" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="right"/></xf>
+            <xf numFmtId="0" fontId="0" fillId="3" borderId="2" xfId="0" applyFill="1"/>
+            <xf numFmtId="2" fontId="0" fillId="3" borderId="2" xfId="0" applyFill="1" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="right"/></xf>
           </cellXfs>
           <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
         </styleSheet>

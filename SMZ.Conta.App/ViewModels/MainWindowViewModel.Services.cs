@@ -505,10 +505,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
             ServizioOperatoriSubEsterniBozza.Add(item);
         }
 
-        SincronizzaPartecipazioniImmersioneBozza(applicaDettaglioContabileUnico: false);
-
         var perIdByServizioPartecipanteId = servizio.Partecipanti.ToDictionary(item => item.ServizioPartecipanteId, item => item.PerId);
         var perIdByServizioOperatoreEsternoId = servizio.OperatoriSubEsterni.ToDictionary(item => item.ServizioOperatoreSubEsternoId, item => item.PerId);
+        // Keep saved C.I. details visible even if the qualification has since been removed.
+        // Validation still requires the qualification before the service can be saved again.
+        foreach (var partecipazione in servizio.Immersioni.SelectMany(item => item.Partecipazioni))
+        {
+            if (perIdByServizioPartecipanteId.TryGetValue(partecipazione.ServizioPartecipanteId, out var perId)
+                && TrovaOperatoreServizio(perId) is { IsProfiloSanitario: true } sanitario
+                && TipologieImmersioneOperativeCatalogo.Any(item => item.TipologiaImmersioneOperativaId == partecipazione.TipologiaImmersioneOperativaId && item.Codice == "CI")
+                && CategorieContabiliOreCatalogo.Any(item => item.CategoriaContabileOreId == partecipazione.CategoriaContabileOreId && item.Codice == "CI"))
+                sanitario.HaPartecipazioniCiSalvate = true;
+        }
+        SincronizzaPartecipazioniImmersioneBozza(applicaDettaglioContabileUnico: false);
+
         // I valori salvati sono individuali: caricarli non deve attivare l'autocompilazione.
         var sincronizzazioneValoriInCorso = _isSyncingValoriCondivisiImmersione;
         _isSyncingValoriCondivisiImmersione = true;

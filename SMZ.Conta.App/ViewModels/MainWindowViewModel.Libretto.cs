@@ -25,8 +25,12 @@ public sealed partial class MainWindowViewModel
     {
         var selezionato = LibrettoOperatore?.PerId;
         LibrettoOperatori.Clear();
-        foreach (var persona in _repository.SearchPersonale("", null, null).Where(p => !p.IsProfiloSanitario))
-            LibrettoOperatori.Add(PersonaleListItemViewModel.FromModel(persona));
+        foreach (var persona in _repository.SearchPersonale("", null, null))
+        {
+            var completo = persona.IsProfiloSanitario ? _repository.GetPersonaleById(persona.PerId) ?? persona : persona;
+            if (!completo.IsProfiloSanitario || completo.IsTecnicoIperbarico || _repository.GetLibrettoSommozzatore(persona.PerId).Count > 0)
+                LibrettoOperatori.Add(PersonaleListItemViewModel.FromModel(completo));
+        }
         LibrettoOperatore = LibrettoOperatori.FirstOrDefault(p => p.PerId == selezionato);
         CaricaLibretto();
     }

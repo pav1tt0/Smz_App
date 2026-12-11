@@ -22,6 +22,8 @@ public sealed class RegistroImmersioneRiga
 
     public int PerId { get; set; }
 
+    public (bool Esterno, int PerId) ChiavePersona => (OperatoreEsterno, PerId);
+
     public string Cognome { get; set; } = string.Empty;
 
     public string Nome { get; set; } = string.Empty;

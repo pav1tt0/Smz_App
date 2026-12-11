@@ -178,7 +178,7 @@ public sealed partial class PersonaleRepository
         }
 
         return items.OrdinaPerQualifica(item => item.Qualifica, item => item.NominativoCompleto,
-            item => item.DataDecorrenzaQualifica, item => item.IsProfiloSanitario, item => item.RuoloSanitario).ToList();
+            item => item.DataDecorrenzaQualifica, item => item.IsProfiloSanitario, item => item.RuoloSanitario, perId: item => item.PerId).ToList();
     }
 
     public Personale? GetPersonaleById(int perId)

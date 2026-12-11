@@ -48,7 +48,8 @@ public sealed partial class PersonaleRepository
         }
 
         return items.OrdinaPerQualifica(item => ordine[item.PerId].Qualifica, item => ordine[item.PerId].Nome,
-            item => ordine[item.PerId].Decorrenza, item => ordine[item.PerId].Sanitario, item => ordine[item.PerId].Ruolo).ToList();
+            item => ordine[item.PerId].Decorrenza, item => ordine[item.PerId].Sanitario, item => ordine[item.PerId].Ruolo,
+            perId: item => item.PerId).ToList();
     }
 
     private static List<ServizioImmersione> GetServizioImmersioni(SqliteConnection connection, long servizioGiornalieroId)

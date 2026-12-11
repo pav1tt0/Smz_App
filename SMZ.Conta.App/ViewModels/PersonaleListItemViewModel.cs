@@ -128,6 +128,12 @@ public sealed class PersonaleListItemViewModel : ObservableObject
 
     public bool IsProfiloSanitario => ProfiliPersonaleCatalogo.IsSanitario(ProfiloPersonale);
 
+    public bool IsTecnicoIperbarico { get; init; }
+
+    internal bool HaPartecipazioniCiSalvate { get; set; }
+
+    public bool SoloCameraIperbarica => IsProfiloSanitario && (IsTecnicoIperbarico || HaPartecipazioniCiSalvate);
+
     public string Nominativo => $"{Cognome} {Nome}".Trim();
 
     public string StatoServizioSintesi =>
@@ -160,6 +166,7 @@ public sealed class PersonaleListItemViewModel : ObservableObject
             DataDecorrenzaQualifica = personale.DataDecorrenzaQualifica,
             ProfiloPersonale = personale.ProfiloPersonale,
             RuoloSanitario = personale.RuoloSanitario,
+            IsTecnicoIperbarico = personale.IsTecnicoIperbarico,
             CodiceFiscale = personale.CodiceFiscale,
             Contatti = personale.ContattiSintesi,
             StatoServizio = personale.StatoServizio,

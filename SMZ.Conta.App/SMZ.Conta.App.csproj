@@ -30,6 +30,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Data\PrecedenzePersonale.json" LogicalName="SMZ.PrecedenzePersonale.json" />
     <EmbeddedResource Include="Printing\Templates\*.docx" LogicalName="SMZ.PrintTemplates.%(Filename)%(Extension)" />
   </ItemGroup>
 

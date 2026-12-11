@@ -115,7 +115,7 @@
                                     </infra:AdaptiveGrid>
 
                                     <ListBox Grid.Row="2"
-                                             ItemsSource="{Binding PersonaleItems}"
+                                             ItemsSource="{Binding PersonaleItems}" AlternationCount="2"
                                              SelectedItem="{Binding SelectedPersonale}"
                                              MinHeight="520"
                                              infra:MouseWheelScrollViewerBehavior.ForwardToParent="True"
@@ -156,10 +156,13 @@
                                                             CornerRadius="8">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
-                                                                <Setter Property="Background" Value="#F7F9FB" />
+                                                                <Setter Property="Background" Value="White" />
                                                                 <Setter Property="BorderBrush" Value="#DCE5EC" />
                                                                 <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                                    <DataTrigger Binding="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="1">
+                                                                    <Setter Property="Background" Value="#F8FAFC" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
                                                                         <Setter Property="Background" Value="#EAF3F8" />
                                                                         <Setter Property="BorderBrush" Value="#5B84BD" />
                                                                     </DataTrigger>
@@ -274,7 +277,7 @@
 
                                     <ListBox Grid.Row="2"
                                              Margin="0,14,0,0"
-                                             ItemsSource="{Binding PersonaleItems}"
+                                             ItemsSource="{Binding PersonaleItems}" AlternationCount="2"
                                              SelectedItem="{Binding SelectedPersonale}"
                                              MinHeight="420"
                                              MaxHeight="620"
@@ -298,9 +301,12 @@
                                                         CornerRadius="10">
                                                     <Border.Style>
                                                         <Style TargetType="Border">
-                                                            <Setter Property="Background" Value="#F7F9FB" />
+                                                            <Setter Property="Background" Value="White" />
                                                             <Setter Property="BorderBrush" Value="#DCE5EC" />
                                                             <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="1">
+                                                                    <Setter Property="Background" Value="#F8FAFC" />
+                                                                </DataTrigger>
                                                                 <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
                                                                     <Setter Property="Background" Value="#EAF3F8" />
                                                                     <Setter Property="BorderBrush" Value="#5B84BD" />
@@ -674,7 +680,7 @@
                                     </infra:AdaptiveGrid>
 
                                     <TextBlock Margin="0,8,0,0"
-                                               Text="Per il profilo sanitario il ruolo sanitario e obbligatorio; brevetto subacqueo e attagliamento restano facoltativi."
+                                               Text="Per il profilo sanitario il ruolo sanitario e obbligatorio; brevetto subacqueo e attagliamento restano facoltativi. L'abilitazione Tecnico iperbarico consente la partecipazione alle sole immersioni in camera iperbarica (C.I.)."
                                                Foreground="{DynamicResource AppMutedTextBrush}"
                                                FontSize="12"
                                                TextWrapping="Wrap" />

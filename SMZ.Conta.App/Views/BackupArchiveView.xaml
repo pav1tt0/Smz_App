@@ -87,7 +87,7 @@
 
                                 <DataGrid Grid.Row="2"
                                           Margin="0,16,0,0"
-                                          ItemsSource="{Binding ArchivioItems}"
+                                          infra:PersonaleRowBackgroundBehavior.KeyPath="PerIdOriginale" ItemsSource="{Binding ArchivioItems}"
                                           SelectedItem="{Binding SelectedArchivio}"
                                           AutoGenerateColumns="False"
                                           CanUserAddRows="False"

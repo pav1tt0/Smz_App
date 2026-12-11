@@ -15,9 +15,27 @@ public sealed class ServizioPartecipanteImmersioneUnicoDraftViewModel : Observab
     private string _ruoliImmersione = string.Empty;
     private string _numeriImmersioneRuolo = string.Empty;
     private bool _isSoloAssistenza;
+    private bool _soloCameraIperbarica;
     private int? _numeroImmersione;
 
     public ObservableCollection<int?> ImmersioniDisponibili { get; } = [];
+    public ObservableCollection<TipologiaImmersioneOperativa> TipologieDisponibili { get; } = [];
+    public ObservableCollection<CategoriaContabileOre> CategorieDisponibili { get; } = [];
+
+    public bool SoloCameraIperbarica
+    {
+        get => _soloCameraIperbarica;
+        set
+        {
+            if (SetProperty(ref _soloCameraIperbarica, value))
+            {
+                OnPropertyChanged(nameof(RuoloOperatoreDisplay));
+                AggiornaSceltaImmersione();
+            }
+        }
+    }
+
+    public string RuoloOperatoreDisplay => SoloCameraIperbarica ? "Operatore C.I." : "Operatore subacqueo";
 
     public int? NumeroImmersione
     {
@@ -123,9 +141,9 @@ public sealed class ServizioPartecipanteImmersioneUnicoDraftViewModel : Observab
 
     public bool HasIncarichiImmersione => !string.IsNullOrWhiteSpace(NumeriImmersioneRuolo);
 
-    public bool MostraSceltaImmersione => !IsSoloAssistenza && (!HasIncarichiImmersione || HasDettaglioContabile);
+    public bool MostraSceltaImmersione => !IsSoloAssistenza && (SoloCameraIperbarica || !HasIncarichiImmersione || HasDettaglioContabile);
 
-    public bool MostraRuoloOperatore => HasIncarichiImmersione && MostraSceltaImmersione;
+    public bool MostraRuoloOperatore => (SoloCameraIperbarica || HasIncarichiImmersione) && MostraSceltaImmersione;
 
     private bool HasDettaglioContabile => TipologiaImmersioneOperativa is not null
         || !string.IsNullOrWhiteSpace(ProfonditaMetri) || FasciaProfondita is not null

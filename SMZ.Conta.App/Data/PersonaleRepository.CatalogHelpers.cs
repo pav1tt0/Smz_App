@@ -67,7 +67,7 @@ public sealed partial class PersonaleRepository
             """
             SELECT ScopoImmersioneId, Descrizione, CategoriaRegistroId, Attiva, Ordine
             FROM ScopiImmersione
-            ORDER BY Ordine, Descrizione;
+            ORDER BY Descrizione COLLATE NOCASE, ScopoImmersioneId;
             """;
 
         using var reader = command.ExecuteReader();

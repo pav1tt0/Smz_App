@@ -109,6 +109,29 @@
             <Setter Property="RowHeight" Value="36" />
         </Style>
 
+        <Style TargetType="DataGridRow">
+            <Style.Triggers>
+                <MultiTrigger>
+                    <MultiTrigger.Conditions>
+                        <Condition Property="infra:PersonaleRowBackgroundBehavior.IsBanded" Value="True" />
+                        <Condition Property="infra:PersonaleRowBackgroundBehavior.IsAlternate" Value="False" />
+                        <Condition Property="IsSelected" Value="False" />
+                        <Condition Property="IsMouseOver" Value="False" />
+                    </MultiTrigger.Conditions>
+                    <Setter Property="Background" Value="White" />
+                </MultiTrigger>
+                <MultiTrigger>
+                    <MultiTrigger.Conditions>
+                        <Condition Property="infra:PersonaleRowBackgroundBehavior.IsBanded" Value="True" />
+                        <Condition Property="infra:PersonaleRowBackgroundBehavior.IsAlternate" Value="True" />
+                        <Condition Property="IsSelected" Value="False" />
+                        <Condition Property="IsMouseOver" Value="False" />
+                    </MultiTrigger.Conditions>
+                    <Setter Property="Background" Value="#F8FAFC" />
+                </MultiTrigger>
+            </Style.Triggers>
+        </Style>
+
         <Style TargetType="DataGridColumnHeader">
             <Setter Property="MinHeight" Value="38" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />

@@ -234,7 +234,7 @@ public sealed class RegistroImmersioniMensilePrintService
             .Where(item => item.Presente)
             .SelectMany(partecipante => BuildPartecipanteRows(servizio, partecipante, persone, cataloghi))
             .Concat(servizio.OperatoriSubEsterni.SelectMany(operatore => BuildOperatoreEsternoRows(servizio, operatore, cataloghi)))
-            .OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica).ToList();
+            .OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica, perId: item => item.PerId).ToList();
 
         if (righe.Count == 0)
         {
@@ -242,9 +242,11 @@ public sealed class RegistroImmersioniMensilePrintService
             return table;
         }
 
+        var alternanza = new AlternanzaPersone<(int? PerId, long? EsternoId)>();
         foreach (var row in righe)
         {
-            AddRow(table, row.Qualifica, row.Nominativo, row.Tipologia, row.Profondita, row.Ore);
+            var rigaStampa = AddRow(table, row.Qualifica, row.Nominativo, row.Tipologia, row.Profondita, row.Ore);
+            PrintTheme.ApplyPersonBackground(rigaStampa, alternanza.IsAlternata((row.PerId, row.OperatoreEsternoId)));
         }
 
         return table;
@@ -275,7 +277,7 @@ public sealed class RegistroImmersioniMensilePrintService
                 string.Empty,
                 string.Empty,
                 string.Empty,
-                persona.DataDecorrenzaQualifica);
+                persona.DataDecorrenzaQualifica, persona.PerId);
             yield break;
         }
 
@@ -290,7 +292,7 @@ public sealed class RegistroImmersioniMensilePrintService
                 tipologia,
                 item.partecipazione.ProfonditaMetri?.ToString(CultureInfo.CurrentCulture) ?? string.Empty,
                 item.partecipazione.OreImmersione is { } ore ? ore.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty,
-                persona.DataDecorrenzaQualifica);
+                persona.DataDecorrenzaQualifica, persona.PerId);
         }
     }
 
@@ -312,7 +314,8 @@ public sealed class RegistroImmersioniMensilePrintService
                 $"{operatore.Nominativo} ({operatore.Reparto})",
                 string.Empty,
                 string.Empty,
-                string.Empty);
+                string.Empty,
+                OperatoreEsternoId: operatore.ServizioOperatoreSubEsternoId);
             yield break;
         }
 
@@ -326,7 +329,8 @@ public sealed class RegistroImmersioniMensilePrintService
                 $"{operatore.Nominativo} ({operatore.Reparto})",
                 tipologia,
                 item.partecipazione.ProfonditaMetri?.ToString(CultureInfo.CurrentCulture) ?? string.Empty,
-                item.partecipazione.OreImmersione is { } ore ? ore.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty);
+                item.partecipazione.OreImmersione is { } ore ? ore.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty,
+                OperatoreEsternoId: operatore.ServizioOperatoreSubEsternoId);
         }
     }
 
@@ -505,7 +509,7 @@ public sealed class RegistroImmersioniMensilePrintService
         table.RowGroups[0].Rows.Add(row);
     }
 
-    private static void AddRow(Table table, params string[] values)
+    private static TableRow AddRow(Table table, params string[] values)
     {
         var row = new TableRow();
         var rowIndex = table.RowGroups[0].Rows.Count;
@@ -515,6 +519,7 @@ public sealed class RegistroImmersioniMensilePrintService
         }
 
         table.RowGroups[0].Rows.Add(row);
+        return row;
     }
 
     private static TableCell CreateCell(string value, bool header, int rowIndex, int columnIndex) =>
@@ -542,5 +547,7 @@ public sealed class RegistroImmersioniMensilePrintService
         string Tipologia,
         string Profondita,
         string Ore,
-        DateOnly? DataDecorrenzaQualifica = null);
+        DateOnly? DataDecorrenzaQualifica = null,
+        int? PerId = null,
+        long? OperatoreEsternoId = null);
 }

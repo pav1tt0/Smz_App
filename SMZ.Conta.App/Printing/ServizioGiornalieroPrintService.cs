@@ -144,7 +144,8 @@ public sealed class ServizioGiornalieroPrintService
                 FormatPersona(persona),
                 BuildMansione(servizio, partecipante.PerId, partecipante.RuoloOperativoId, ruoloById),
                 BuildApparati(servizio, partecipante.PerId, cataloghi),
-                GetPersonOrder(partecipante.PerId, persone), persona.NominativoCompleto));
+                GetPersonOrder(partecipante.PerId, persone), persona.NominativoCompleto,
+                QualificaFormatter.GetOrdineParita(persona.Qualifica, persona.DataDecorrenzaQualifica, persona.PerId)));
         }
 
         foreach (var operatore in servizio.OperatoriSubEsterni)
@@ -185,6 +186,7 @@ public sealed class ServizioGiornalieroPrintService
 
         return rows
             .OrderBy(item => item.Ordine)
+            .ThenBy(item => item.OrdineParita)
             .ThenBy(item => item.NomeOrdinamento, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
     }
@@ -219,9 +221,11 @@ public sealed class ServizioGiornalieroPrintService
         }
         else
         {
+            var indicePersona = 0;
             foreach (var row in rows)
             {
-                AddRow(table, row.Nominativo, row.Mansione, row.Apparato);
+                var rigaStampa = AddRow(table, row.Nominativo, row.Mansione, row.Apparato);
+                PrintTheme.ApplyPersonBackground(rigaStampa, indicePersona++ % 2 != 0);
             }
         }
 
@@ -827,7 +831,7 @@ public sealed class ServizioGiornalieroPrintService
         table.RowGroups[0].Rows.Add(row);
     }
 
-    private static void AddRow(Table table, params string[] values)
+    private static TableRow AddRow(Table table, params string[] values)
     {
         var row = new TableRow();
         var rowIndex = table.RowGroups[0].Rows.Count;
@@ -837,6 +841,7 @@ public sealed class ServizioGiornalieroPrintService
         }
 
         table.RowGroups[0].Rows.Add(row);
+        return row;
     }
 
     private static TableCell CreateCell(string value, bool header, int rowIndex, int columnIndex) =>
@@ -916,7 +921,8 @@ public sealed class ServizioGiornalieroPrintService
         string Mansione,
         string Apparato,
         long Ordine,
-        string NomeOrdinamento);
+        string NomeOrdinamento,
+        int OrdineParita = int.MaxValue);
 
     private sealed class ServiceDocumentPaginator(DocumentPaginator source, ServizioGiornaliero servizio) : DocumentPaginator
     {

@@ -45,7 +45,7 @@ public sealed partial class PersonaleRepository
 
         return items.OrdinaPerQualifica(item => item.Qualifica, item => $"{item.Cognome} {item.Nome}",
             item => item.DataDecorrenzaQualifica, item => ProfiliPersonaleCatalogo.IsSanitario(item.ProfiloPersonale),
-            item => item.RuoloSanitario).ToList();
+            item => item.RuoloSanitario, perId: item => item.PerIdOriginale).ToList();
     }
 
     public List<string> GetSearchSuggestions()

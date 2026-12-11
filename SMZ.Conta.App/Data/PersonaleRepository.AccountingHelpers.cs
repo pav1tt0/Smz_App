@@ -53,7 +53,7 @@ public sealed partial class PersonaleRepository
         }
 
         return items.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo,
-            item => item.DataDecorrenzaQualifica, _ => true, item => item.RuoloSanitario).ToList();
+            item => item.DataDecorrenzaQualifica, _ => true, item => item.RuoloSanitario, perId: item => item.PerId).ToList();
     }
 
     private static List<ContabilitaSmzSummary> GetContabilitaSmzImmersioni(
@@ -111,7 +111,8 @@ public sealed partial class PersonaleRepository
                       AND rci.Attiva = 1
                 WHERE s.DataServizio >= $dataInizio
                   AND s.DataServizio <= $dataFine
-                  AND TRIM(COALESCE(p.ProfiloPersonale, '')) IN ('Operatore Subacqueo', 'SMZ operativo')
+                  AND (TRIM(COALESCE(p.ProfiloPersonale, '')) IN ('Operatore Subacqueo', 'SMZ operativo')
+                       OR (p.ProfiloPersonale = 'Sanitario' AND tio.Codice = 'CI' AND cco.Codice = 'CI'))
 
                 UNION ALL
 
@@ -178,7 +179,8 @@ public sealed partial class PersonaleRepository
             });
         }
 
-        return items.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica)
+        return items.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica,
+                perId: item => item.PerId)
             .ThenBy(item => item.DataServizio).ThenBy(item => item.NumeroOrdineServizio).ToList();
     }
 
@@ -199,8 +201,12 @@ public sealed partial class PersonaleRepository
                        COALESCE(s.NumeroOrdineServizio, '') AS NumeroOrdineServizio,
                        si.NumeroImmersione,
                        COALESCE(loi.Descrizione, los.Descrizione, '') AS Localita,
-                       COALESCE(sci.Descrizione, scs.Descrizione, '') AS ScopoImmersione,
-                       COALESCE(cr.Descrizione, 'Altro') AS CategoriaRegistro,
+                       CASE WHEN p.ProfiloPersonale = 'Sanitario' AND tio.Codice = 'CI'
+                            THEN 'IMMERSIONE IN CAMERA IPERBARICA'
+                            ELSE COALESCE(sci.Descrizione, scs.Descrizione, '') END AS ScopoImmersione,
+                       CASE WHEN p.ProfiloPersonale = 'Sanitario' AND tio.Codice = 'CI'
+                            THEN 'Immersioni in camera iperbarica'
+                            ELSE COALESCE(cr.Descrizione, 'Altro') END AS CategoriaRegistro,
                        p.PerId,
                        p.Cognome,
                        p.Nome,
@@ -226,11 +232,13 @@ public sealed partial class PersonaleRepository
                 LEFT JOIN ScopiImmersione scs ON scs.ScopoImmersioneId = s.ScopoImmersioneId
                 LEFT JOIN CategorieRegistro cr ON cr.CategoriaRegistroId = COALESCE(sci.CategoriaRegistroId, scs.CategoriaRegistroId)
                 LEFT JOIN TipologieImmersioneOperative tio ON tio.TipologiaImmersioneOperativaId = spi.TipologiaImmersioneOperativaId
+                LEFT JOIN CategorieContabiliOre cco ON cco.CategoriaContabileOreId = spi.CategoriaContabileOreId
                 LEFT JOIN FasceProfondita fp ON fp.FasciaProfonditaId = spi.FasciaProfonditaId
                 WHERE s.DataServizio >= $dataInizio
                   AND s.DataServizio <= $dataFine
                   AND sp.Presente = 1
-                  AND TRIM(COALESCE(p.ProfiloPersonale, '')) IN ('Operatore Subacqueo', 'SMZ operativo')
+                  AND (TRIM(COALESCE(p.ProfiloPersonale, '')) IN ('Operatore Subacqueo', 'SMZ operativo')
+                       OR (p.ProfiloPersonale = 'Sanitario' AND tio.Codice = 'CI' AND cco.Codice = 'CI'))
 
                 UNION ALL
 
@@ -313,7 +321,8 @@ public sealed partial class PersonaleRepository
             });
         }
 
-        return items.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica)
+        return items.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica,
+                perId: item => item.OperatoreEsterno ? null : item.PerId)
             .ThenBy(item => item.DataServizio).ThenBy(item => item.NumeroImmersione).ToList();
     }
 
@@ -417,7 +426,7 @@ public sealed partial class PersonaleRepository
             });
         }
 
-        return items.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica).ToList();
+        return items.OrdinaPerQualifica(item => item.Qualifica, item => item.Nominativo, item => item.DataDecorrenzaQualifica, perId: item => item.PerId).ToList();
     }
 
     private static List<ReportPersonaleMensileRiga> GetReportPersonaleServizi(
