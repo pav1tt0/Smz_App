@@ -112,24 +112,41 @@ internal static partial class Program
         return repository.GetServizioGiornalieroById(id)!;
     }
 
-    private static void TestRegistroA4PerImmersione() => ConDatabaseServiziIsolato(repository =>
+    private static void TestRegistroA4PerServizio() => ConDatabaseServiziIsolato(repository =>
     {
+        ServizioGiornaliero SalvaRiapri(ServizioGiornaliero value)
+        {
+            // The save API expects PerID as the participation key, as supplied by the editor.
+            var interni = value.Partecipanti.Where(p => p.ServizioPartecipanteId > 0).ToDictionary(p => p.ServizioPartecipanteId, p => p.PerId);
+            var esterni = value.OperatoriSubEsterni.Where(p => p.ServizioOperatoreSubEsternoId > 0).ToDictionary(p => p.ServizioOperatoreSubEsternoId, p => p.PerId);
+            foreach (var immersione in value.Immersioni)
+            {
+                foreach (var p in immersione.Partecipazioni)
+                    if (interni.TryGetValue(p.ServizioPartecipanteId, out var perId)) p.ServizioPartecipanteId = perId;
+                foreach (var p in immersione.PartecipazioniEsterne)
+                    if (esterni.TryGetValue(p.ServizioOperatoreSubEsternoId, out var perId)) p.ServizioOperatoreSubEsternoId = perId;
+            }
+            return repository.GetServizioGiornalieroById(repository.SaveServizioGiornaliero(value))!;
+        }
         var servizio = PreparaRegistro(repository);
         var summary = repository.GetServiziGiornalieriRecenti().Single();
         AssertTrue(summary.ResponsabileServizioDescrizione.Contains("Zeta Ispettore"), "Responsabile assente dal riepilogo del fumetto.");
         var start = new DateOnly(2026, 11, 16);
         var print = new RegistroImmersioniMensilePrintService(repository);
-        var output = Path.GetFullPath("artifacts/verifica-2026-11-16");
+        var output = Path.GetFullPath("artifacts/verifica-registro-2026-12-16");
         Directory.CreateDirectory(output);
         foreach (var layout in Enum.GetValues<RegistroImmersioniMensilePrintLayout>())
         {
             var paginator = print.BuildPaginator(start, start, layout);
-            AssertEqual(4, paginator.PageCount, "Copertina, due schede e riepilogo");
+            AssertEqual(3, paginator.PageCount, "Copertina, scheda unica del servizio e riepilogo");
             for (var i = 0; i < paginator.PageCount; i++)
                 AssertEqual(SingleSheetDocumentPaginator.A4, paginator.GetPage(i).Size, "Dimensioni A4");
             var texts = EsportaPagine(paginator, Path.Combine(output, $"registro-{layout}"));
-            AssertTrue(texts[1].Contains("NOTA-PRIMA") && !texts[1].Contains("NOTA-SECONDA"), "Immersioni mischiate nella prima scheda.");
-            AssertTrue(texts[2].Contains("NOTA-SECONDA") && !texts[2].Contains("NOTA-PRIMA"), "Immersioni mischiate nella seconda scheda.");
+            AssertTrue(texts[0].Contains("Mese di Novembre 2026") && !texts[0].Contains("16/11/2026"), "Frontespizio mensile senza date.");
+            AssertTrue(texts[1].Contains("NOTA-PRIMA") && texts[1].Contains("NOTA-SECONDA"), "Le due note devono essere sulla stessa scheda.");
+            AssertTrue(texts[1].Contains("IMMERSIONE 1") && texts[1].Contains("IMMERSIONE 2"), "Incarichi distinti per entrambe le immersioni.");
+            AssertTrue(texts[1].Contains("CATEG.") && texts[1].Contains("ORD"), "Categoria contabile assente.");
+            AssertEqual(1, texts[1].Split("Alfa Agente", StringSplitOptions.None).Length - 1, "Nominativo unico con dati di entrambe le immersioni");
             AssertTrue(texts[1].IndexOf("Zeta Ispettore", StringComparison.Ordinal) < texts[1].IndexOf("Alfa Agente", StringComparison.Ordinal), "Operatori non ordinati per qualifica.");
             AssertTrue(texts[1].Contains("0,5") || texts[1].Contains("0.5"), "Ore della prima immersione assenti.");
         }
@@ -139,11 +156,78 @@ internal static partial class Program
         vm.RegistroDataAl = "15/11/2026";
         AssertEqual(0, vm.RegistroImmersioniItems.Count, "Intervallo registro invertito");
         servizio.Immersioni[0].Note = string.Join("\n", Enumerable.Range(1, 100).Select(n => $"Osservazione operativa {n:000}: verifica della strumentazione.")) + "\nFINE-NOTE-ESTESE";
-        repository.SaveServizioGiornaliero(servizio);
+        servizio = SalvaRiapri(servizio);
         var extended = print.BuildPaginator(start, start);
-        AssertEqual(4, extended.PageCount, "Note estese su una sola scheda");
+        AssertEqual(3, extended.PageCount, "Servizio con due immersioni e note estese su una sola scheda");
         var extendedTexts = EsportaPagine(extended, Path.Combine(output, "registro-note-estese"));
         AssertTrue(extendedTexts[1].Contains("FINE-NOTE-ESTESE"), "Note estese tagliate.");
+
+        // Different categories and service roles must remain associated with their dive.
+        servizio.Immersioni[0].Note = "NOTA-PRIMA";
+        var cataloghi = repository.GetCataloghiServizio();
+        foreach (var id in new[] { 803, 804, 805 })
+        {
+            var persona = CreaPersonale(id, id == 804 ? "Assente" : $"SoloPresenza{id}", "Operatore", $"REG{id}", "");
+            persona.Qualifica = "Agente";
+            repository.SavePersonale(persona, true);
+            servizio.Partecipanti.Add(new ServizioPartecipante
+            { PerId = id, Presente = id != 804, GruppoOperativoId = cataloghi.GruppiOperativi.First().GruppoOperativoId });
+        }
+        servizio.Immersioni[0].DirettoreImmersionePerId = 803;
+        servizio.Immersioni[1].DirettoreImmersionePerId = 805;
+        servizio.Immersioni[1].LocalitaOperativaId = servizio.LocalitaOperativaId;
+        servizio.Immersioni[1].ScopoImmersioneId = servizio.ScopoImmersioneId;
+        foreach (var partecipazione in servizio.Immersioni[1].Partecipazioni)
+            partecipazione.CategoriaContabileOreId = cataloghi.CategorieContabiliOre.Single(c => c.Codice == "ADD").CategoriaContabileOreId;
+        servizio.OperatoriSubEsterni.Add(new ServizioOperatoreSubEsterno
+        { ServizioOperatoreSubEsternoId = 900, PerId = 900, Qualifica = "Agente", Nominativo = "Esterno Prova", Reparto = "Reparto esterno", GruppoOperativoId = 1 });
+        foreach (var immersione in servizio.Immersioni)
+            immersione.PartecipazioniEsterne.Add(new ServizioOperatoreSubEsternoImmersione
+            {
+                ServizioOperatoreSubEsternoId = 900,
+                TipologiaImmersioneOperativaId = cataloghi.TipologieImmersione.Single(t => t.Codice == (immersione.NumeroImmersione == 1 ? "ARA_ASAS" : "CI")).TipologiaImmersioneOperativaId,
+                FasciaProfonditaId = cataloghi.FasceProfondita.First().FasciaProfonditaId,
+                CategoriaContabileOreId = cataloghi.CategorieContabiliOre.Single(c => c.Codice == (immersione.NumeroImmersione == 1 ? "SPER" : "CI")).CategoriaContabileOreId,
+                ProfonditaMetri = 10, OreImmersione = .5m,
+            });
+        servizio = SalvaRiapri(servizio);
+        foreach (var layout in Enum.GetValues<RegistroImmersioniMensilePrintLayout>())
+        {
+            var texts = EsportaPagine(print.BuildPaginator(start, start, layout), Path.Combine(output, $"registro-completo-{layout}"));
+            AssertEqual(3, texts.Count, "Scheda unica anche con personale di sola assistenza ed esterni");
+            AssertTrue(texts[1].Contains("SoloPresenza803") && texts[1].Contains("SoloPresenza805") && !texts[1].Contains("Assente Operatore"), "Elenco dei presenti al servizio.");
+            AssertTrue(texts[1].Contains("ADD") && texts[1].Contains("SPER") && texts[1].Contains("C.I.") && texts[1].Contains("Esterno Prova"), "Categorie degli interni e degli esterni.");
+            AssertTrue(texts[1].Contains("Imm. 1:") && texts[1].Contains("Imm. 2:"), "Localita e scopi diversi devono rimanere distinguibili.");
+            AssertTrue(texts[1].IndexOf("SoloPresenza803", StringComparison.Ordinal) < texts[1].IndexOf("IMMERSIONE 2", StringComparison.Ordinal)
+                && texts[1].IndexOf("SoloPresenza805", StringComparison.Ordinal) > texts[1].IndexOf("IMMERSIONE 2", StringComparison.Ordinal), "Direttori associati all'immersione corretta.");
+        }
+
+        var persone = servizio.Partecipanti.ToDictionary(p => p.PerId, p => repository.GetPersonaleById(p.PerId)!);
+        var tabella = (Table)typeof(RegistroImmersioniMensilePrintService).GetMethod("BuildPersonaleTable", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(print, [servizio, persone, cataloghi])!;
+        var dati = tabella.RowGroups[0].Rows.Cast<TableRow>().Skip(1).ToList();
+        var prima = dati.Single(r => new TextRange(r.Cells[1].ContentStart, r.Cells[1].ContentEnd).Text.Trim() == "Alfa Agente");
+        var seconda = dati[dati.IndexOf(prima) + 1];
+        string Cella(TableRow row, int i) => new TextRange(row.Cells[i].ContentStart, row.Cells[i].ContentEnd).Text.Trim();
+        AssertEqual(2, prima.Cells[1].RowSpan, "Un solo nominativo per le due righe immersione");
+        AssertEqual("1|ORD|0,5", $"{Cella(prima, 2)}|{Cella(prima, 3)}|{Cella(prima, 6)}".Replace("0.5", "0,5"), "Dati prima immersione");
+        AssertEqual("2|ADD|1", $"{Cella(seconda, 0)}|{Cella(seconda, 1)}|{Cella(seconda, 4)}", "Dati seconda immersione");
+        var esterno = dati.Single(r => Cella(r, 1).Contains("Esterno Prova"));
+        AssertEqual("SPER", Cella(esterno, 3), "Categoria prima immersione esterno");
+        AssertEqual("C.I.", Cella(dati[dati.IndexOf(esterno) + 1], 1), "Categoria seconda immersione esterno");
+
+        // Another service on the same day gets its own sheet; services without dives stay excluded.
+        var altro = ServizioPeriodo(repository, start, "REG-321");
+        altro.Partecipanti = [new ServizioPartecipante { PerId = 801, Presente = true, GruppoOperativoId = 1 }];
+        altro.Immersioni = [new ServizioImmersione { NumeroImmersione = 1, Note = "ALTRO-SERVIZIO" }];
+        repository.SaveServizioGiornaliero(altro);
+        repository.SaveServizioGiornaliero(ServizioPeriodo(repository, start, "SENZA-IMMERSIONI"));
+        var dueServizi = EsportaPagine(print.BuildPaginator(start, start), Path.Combine(output, "registro-due-servizi"));
+        AssertEqual(4, dueServizi.Count, "Copertina, due servizi dello stesso giorno e riepilogo");
+        AssertTrue(dueServizi[1].Contains("REG-320") && !dueServizi[1].Contains("REG-321")
+            && dueServizi[2].Contains("REG-321") && !dueServizi[2].Contains("REG-320"), "Un foglio distinto per servizio.");
+        var intervallo = EsportaPagine(print.BuildPaginator(start, new DateOnly(2027, 1, 1)), Path.Combine(output, "registro-intervallo"));
+        AssertTrue(intervallo[0].Contains("Mesi da Novembre 2026 a Gennaio 2027"), "Frontespizio per intervalli fra mesi e anni diversi.");
     });
 
     private static void TestOrdineRegistroDecorrenza() => ConDatabaseServiziIsolato(repository =>
@@ -294,15 +378,21 @@ internal static partial class Program
         AssertEqual(3.5m, righe.Sum(r => r.OreImmersione), "Ore personali senza esterni omonimi");
         AssertEqual(new DateOnly(2024, 12, 31), righe[0].DataServizio, "Ordine cronologico storico");
         AssertEqual(2, repository.GetLibrettoSommozzatore(802).Count, "Altro operatore separato");
-        var vm = new MainWindowViewModel();
+        var vm = new MainWindowViewModel { LibrettoAnnoSelezionato = 2026 };
         vm.LibrettoOperatore = vm.LibrettoOperatori.Single(p => p.PerId == 801);
-        AssertEqual(3, vm.LibrettoImmersioni.Count, "Libretto nell'interfaccia");
+        AssertEqual(2, vm.LibrettoImmersioni.Count, "Libretto annuale nell'interfaccia");
         var print = new LibrettoSommozzatorePrintService();
-        var paginator = print.BuildPaginator(repository.GetPersonaleById(801)!, righe);
-        AssertEqual(2, paginator.PageCount, "Bozza libretto con anagrafica e storico");
+        var paginator = print.BuildPaginator(repository.GetPersonaleById(801)!, righe, 2026);
+        AssertEqual(3, paginator.PageCount, "Libretto annuale con frontespizio, abilitazioni e immersioni");
         var texts = EsportaPagine(paginator, Path.GetFullPath("artifacts/verifica-2026-11-16/libretto"));
-        AssertTrue(texts[1].Contains("31/12/2024"), "Immersione storica assente dalla stampa.");
+        AssertTrue(texts[0].Contains("Anno 2026") && texts[2].Contains("16/11/2026") && !string.Join(" ", texts).Contains("31/12/2024"), "La stampa deve contenere soltanto l'anno selezionato.");
         AssertTrue(!string.Join(" ", texts).Contains("Esterno omonimo"), "Esterno nel libretto personale.");
+        vm.LibrettoAnnoSelezionato = 2024;
+        AssertEqual(1, vm.LibrettoImmersioni.Count, "Selezione di un anno storico");
+        vm.AggiornaLibrettoCommand.Execute(null);
+        AssertEqual(2024, vm.LibrettoAnnoSelezionato, "Aggiorna mantiene l'anno scelto");
+        var storico = EsportaPagine(print.BuildPaginator(repository.GetPersonaleById(801)!, righe, 2024), Path.GetFullPath("artifacts/verifica-2026-11-16/libretto-2024"));
+        AssertTrue(storico[2].Contains("31/12/2024") && !storico[2].Contains("16/11/2026"), "Stampa separata dell'anno storico.");
     });
 
     private static List<string> EsportaPagine(DocumentPaginator paginator, string prefix)

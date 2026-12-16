@@ -60,9 +60,11 @@ internal static partial class Program
             Run("servizi del mese e intervalli inclusivi senza limiti", TestPeriodiServizi);
             Run("Altri report: periodo indipendente, intervalli e modalita visibili", TestPeriodiAltriReport);
             Run("Altri report: riepilogo operatori e conteggi distinti", TestRiepilogoAltriReport);
-            Run("registro A4 con una scheda per immersione", TestRegistroA4PerImmersione);
+            Run("registro A4 con una scheda per servizio, categorie e frontespizio mensile", TestRegistroA4PerServizio);
+            Run("registro asincrono: dashboard utilizzabile, attesa, errori e invii doppi", TestStampaRegistroAsincrona);
             Run("registro ordinato per qualifica e decorrenza anche in stampa", TestOrdineRegistroDecorrenza);
-            Run("libretto storico personale separato dagli esterni", TestLibrettoSommozzatore);
+            Run("libretto annuale personale separato dagli esterni", TestLibrettoSommozzatore);
+            Run("libretto annuale: frontespizio, abilitazioni, direttori e continuazioni", TestLibrettoAnnualeDettagli);
             Run("personale ordinato per qualifica in elenchi e servizi", TestOrdinePersonalePerQualifica);
             Run("precedenze concordate solo per qualifica, decorrenza e PerID", TestPrecedenzePersonaleParita);
             Run("precedenze in servizi, chiusure, report, stampe ed esportazioni", TestPrecedenzePersonaleServizi);
@@ -88,6 +90,8 @@ internal static partial class Program
             Run("assistenza unificata: sanitario e supporto senza duplicati", TestAssistenzaUnificataSenzaDuplicati);
             Run("assistenza unificata: omonimi con PerID distinti", TestAssistenzaOmonimiDistinti);
             Run("facsimili Word e stampe A4 con continuazioni", TestFacsimiliMensili);
+            Run("contabilita Word: filtri, chiusure, totali, formato e permessi", TestContabilitaWord);
+            Run("qualifiche abbreviate in tutte le stampe e nei riepiloghi Word", TestQualificheAbbreviateStampe);
             Run("ripristino backup sicuro", TestRipristinoBackupSicuro);
             Run("destinazioni backup persistenti e ripristino", TestDestinazioniBackup);
             Run("scelta dispositivo e cartella backup", TestSceltaDispositivoBackup);

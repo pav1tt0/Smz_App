@@ -25,12 +25,12 @@ public sealed class MonthlyFacsimile
     public static MonthlyFacsimile Assistenza(string period, IReadOnlyList<AssistenzaSmzRiepilogo> rows) =>
         Build(true, period, rows.OrdinaPerQualifica(row => row.Qualifica, row => row.Nominativo, row => row.DataDecorrenzaQualifica, perId: row => row.PerId)
             .Select(row => new RigaFacsimile(row.PerId is > 0 ? row.PerId.Value : (object)row.Nominativo.Trim().ToUpperInvariant(),
-                [row.QualificaDisplay, row.Nominativo, row.DateServizioDescrizione, row.GiornateImpiego.ToString(CultureInfo.CurrentCulture)])).ToList());
+                [QualificaFormatter.Abbrevia(row.Qualifica), row.Nominativo, row.DateServizioDescrizione, row.GiornateImpiego.ToString(CultureInfo.CurrentCulture)])).ToList());
 
     public static MonthlyFacsimile FuoriSede(string period, IEnumerable<IndennitaFuoriSedeSummary> rows) =>
         Build(false, period, rows.OrdinaPerQualifica(row => row.Qualifica, row => row.Nominativo, row => row.DataDecorrenzaQualifica, perId: row => row.PerId)
             .Select(row => new RigaFacsimile(row.PerId,
-                [row.QualificaDisplay, row.Nominativo, row.DateServizioDescrizione, row.GiornateImpiego.ToString(CultureInfo.CurrentCulture)])).ToList());
+                [QualificaFormatter.Abbrevia(row.Qualifica), row.Nominativo, row.DateServizioDescrizione, row.GiornateImpiego.ToString(CultureInfo.CurrentCulture)])).ToList());
 
     private static MonthlyFacsimile Build(bool assistenza, string period, List<RigaFacsimile> sourceRows)
     {

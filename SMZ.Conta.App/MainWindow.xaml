@@ -923,11 +923,30 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="{Binding Stato}" ToolTip="{Binding Stato}"
-                           Foreground="#D8E4F2"
-                           FontSize="13"
-                           VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis" />
+                <Grid Margin="0,0,12,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ProgressBar x:Name="RegistroPrintProgress" Width="48" Height="5" Margin="0,0,10,0"
+                                 IsIndeterminate="{Binding IsStampaRegistroInCorso}"
+                                 Visibility="{Binding IsStampaRegistroInCorso, Converter={StaticResource BoolToVisibilityConverter}}"
+                                 AutomationProperties.Name="Preparazione stampa registro immersioni" />
+                    <TextBlock x:Name="FooterStatusText" Grid.Column="1" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                               Foreground="#D8E4F2" FontSize="13" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{Binding Stato}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsStampaRegistroInCorso}" Value="True">
+                                        <Setter Property="Text" Value="{Binding StampaRegistroMessaggio}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
 
                 <StackPanel x:Name="FooterBackup" Grid.Column="1"
                             Orientation="Horizontal"

@@ -12,7 +12,7 @@ public sealed class SingleSheetDocumentPaginator : DocumentPaginator
     private readonly List<(DocumentPaginator Paginator, Size Size, Thickness Padding)> _sheets = [];
     private Size _pageSize;
 
-    public SingleSheetDocumentPaginator(IEnumerable<FlowDocument> documents, Size pageSize)
+    public SingleSheetDocumentPaginator(IEnumerable<FlowDocument> documents, Size pageSize, Action<int>? pagePrepared = null)
     {
         _pageSize = pageSize;
         foreach (var document in documents)
@@ -44,6 +44,7 @@ public sealed class SingleSheetDocumentPaginator : DocumentPaginator
                 paginator.ComputePageCount();
             }
             _sheets.Add((paginator, new Size(document.PageWidth, document.PageHeight), document.PagePadding));
+            pagePrepared?.Invoke(_sheets.Count);
         }
     }
 

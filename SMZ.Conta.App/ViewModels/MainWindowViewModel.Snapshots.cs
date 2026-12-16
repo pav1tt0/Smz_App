@@ -586,19 +586,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
         return null;
     }
 
-    private static string Csv(object? value)
-    {
-        var text = value?.ToString() ?? string.Empty;
-        if (text.Contains('"'))
-        {
-            text = text.Replace("\"", "\"\"");
-        }
-
-        return text.Contains(';') || text.Contains('"') || text.Contains('\n') || text.Contains('\r')
-            ? $"\"{text}\""
-            : text;
-    }
-
     private static string GetApplicationVersion()
     {
         var version = Assembly.GetExecutingAssembly().GetName().Version;

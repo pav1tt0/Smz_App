@@ -30,6 +30,6 @@ Il catalogo include anche Vice Questore e Primo Dirigente, con il relativo ordin
 
 Per le qualifiche tecniche gia presenti, la sigla e ottenuta aggiungendo `T.` alla sigla corrispondente: ad esempio `Isp.T.`, `Isp.C.T.`, `Sost.C.C.T.`. Il catalogo include inoltre `MED.C.`, `MED.P.`, `MED.` e `INF.` per le qualifiche sanitarie.
 
-Le sigle sono usate nella selezione del personale della scheda servizio. Passando il mouse sulla sigla compare il nome esteso. Gli altri punti del programma mantengono la precedente visualizzazione, finche non viene richiesto di adottare anche li le nuove sigle.
+Le sigle sono usate nella selezione del personale della scheda servizio. Passando il mouse sulla sigla compare il nome esteso. Dal 16 dicembre 2026 sono usate anche in tutte le stampe (servizio, registro immersioni, libretto, contabilità, assistenza SMZ e fuori sede), nei relativi documenti Word e nel prospetto Excel della contabilità. I dati anagrafici e le normali visualizzazioni conservano la qualifica estesa.
 
 Riferimenti: `SMZ.Conta.App/Models/QualificaFormatter.cs` e `SMZ.Conta.App/ViewModels/ServizioPartecipanteDraftViewModel.cs`. I test verificano anche che l'ordinamento gerarchico non dipenda dalle nuove sigle.

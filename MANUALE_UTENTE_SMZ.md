@@ -273,7 +273,7 @@ Prima di rigenerare un mese già utilizzato per stampe o pagamenti, creare un ba
 
 ### Esportazioni contabili
 
-In **Stampe e report → Contabilità immersioni** sono disponibili **Esporta Excel**, **Esporta CSV** e **Stampa**. Il CSV richiede una chiusura mensile già salvata; se manca, il programma chiede prima di usare **Chiudi mese**.
+In **Stampe e report → Contabilità immersioni** sono disponibili **Esporta Excel**, **Esporta Word** e **Stampa**. **Esporta Word** salva un documento `.docx` modificabile, con lo stesso prospetto della stampa: intestazione, dichiarazione, tabella delle ore e degli importi, totali per operatore, totale generale e firme. Usa il periodo e i filtri correnti; come la stampa, prima della chiusura usa i dati correnti e dopo la chiusura usa il riepilogo salvato. È possibile scegliere cartella e nome del documento. L'esportazione CSV è stata rimossa.
 
 Controllare periodo, filtri e contenuto prima di inviare un prospetto. Per assistenza/sanitari e indennità fuori sede sono disponibili i documenti Word descritti nella sezione successiva.
 
@@ -289,10 +289,16 @@ Il foglio è in **A4 verticale** e contiene presenze, immersioni, straordinario 
 
 La scheda **Registro immersioni** consente di selezionare mese e anno oppure un intervallo **Dal–Al**. Le due date, quando compilate, hanno precedenza sul mese. **Usa mese** cancella l'intervallo e ripristina la consultazione mensile; **Aggiorna** ricarica i dati.
 
-- **Stampa registro** produce una scheda A4 per ciascuna immersione.
+- **Stampa registro** produce una scheda A4 per ciascun servizio, con una riga di incarichi per ogni immersione e un elenco unico del personale presente. Ogni nominativo riporta separatamente numero immersione, categoria (ORD, ADD, SPER, C.I.), tipologia, profondità e ore. Sono inclusi anche i presenti che non si sono immersi.
 - **Stampa compatta** usa il modello compatto disponibile.
 
+Il frontespizio indica il mese, per esempio **Mese di Novembre 2026**, senza le date Dal–Al. Se il periodo comprende più mesi, indica il mese iniziale e quello finale. Località, scopi e note delle singole immersioni restano distinti nella scheda del servizio; il riepilogo finale conserva il periodo selezionato.
+
+Dopo la scelta della stampante, la preparazione e l'invio del registro proseguono in background: è possibile passare alla dashboard e alle altre sezioni. La barra inferiore mostra l'avanzamento, compreso il numero delle pagine impaginate. I due pulsanti di stampa del registro restano disabilitati fino al termine, per evitare invii doppi. Attendere il messaggio di invio completato prima di chiudere SMZ; eventuali errori sono indicati nella stessa barra. Chiudendo la finestra di scelta della stampante, la stampa risulta annullata.
+
 I nominativi sono ordinati per qualifica e decorrenza. Controllare il riepilogo del periodo e i dati individuali prima della stampa.
+
+In tutte le stampe le qualifiche usano le sigle concordate, per esempio **Agt.**, **V.Sov.**, **Isp.C.** e **Isp.C.T.**. Le stesse sigle sono usate nei prospetti Word ed Excel; le qualifiche in anagrafica restano salvate per esteso.
 
 ### Prospetti contabili e Word
 
@@ -344,11 +350,11 @@ in Altri report. Le registrazioni originali e le chiusure contabili sono conserv
 
 ### Libretto del sommozzatore
 
-Aprire **Libretto del sommozzatore**, scegliere l'operatore e premere **Aggiorna**. Vengono mostrati dati essenziali, matricola, brevetto, storico delle immersioni registrate e riepilogo di immersioni e ore.
+Aprire **Libretto del sommozzatore**, scegliere l'operatore e l'**Anno**, quindi premere **Aggiorna**. Il libretto mostra soltanto le immersioni dell'anno selezionato, con dati dell'operatore e riepilogo di immersioni e ore. L'anno corrente è proposto all'apertura; l'anno scelto si conserva aggiornando l'elenco.
 
-Lo storico comprende tutti gli anni e non dipende dal mese scelto negli altri report. Un operatore esterno con lo stesso PerID numerico non viene aggiunto allo storico dell'interno.
+L'anno del libretto è indipendente dal periodo scelto negli altri report. Selezionando un anno precedente si consultano e si stampano le relative immersioni. Un operatore esterno con lo stesso PerID numerico non viene aggiunto allo storico dell'interno.
 
-**Stampa bozza A4** produce la predisposizione attuale del libretto. Il formato definitivo sul modello cartaceo resta da completare: la stampa è espressamente una bozza.
+**Stampa libretto annuale A4** produce un frontespizio con **Anno XXXX**, senza dicitura di bozza, matricola e ore complessive. La seconda pagina elenca le abilitazioni registrate in anagrafica, con livello, profondità massima, data di conseguimento, scadenza e note: le date sono riportate come registrate, senza ricostruire uno storico annuale delle abilitazioni. Seguono le immersioni dell'anno, con colonne proporzionate e **Direttore immersione** al posto di **Serv./Imm.**. Il direttore è quello assegnato alla singola immersione e usa la qualifica abbreviata; se non è registrato il campo resta vuoto. Gli elenchi estesi proseguono su pagine numerate con intestazioni ripetute.
 
 ### Salvare una stampa in PDF
 

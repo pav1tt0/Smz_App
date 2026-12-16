@@ -492,73 +492,33 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    private void EsportaContabilitaCsv()
+    private void EsportaContabilitaDocx()
     {
         if (ContabilitaMeseSelezionato is null || ContabilitaAnnoSelezionato <= 0)
         {
             return;
         }
 
-        if (_elaborazioneMensileInfo is null)
-        {
-            MessageBox.Show(
-                "Chiudi prima il mese con \"Chiudi mese\". L'export CSV deve partire da uno snapshot congelato da inviare ai pagamenti.",
-                "Export contabilita CSV",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-            Stato = "Export CSV non eseguito: manca la chiusura mensile.";
-            return;
-        }
-
         try
         {
-            Directory.CreateDirectory(DatabasePaths.ExportDirectory);
-
-            var fileName = $"contabilita-smz-{ContabilitaAnnoSelezionato:D4}-{ContabilitaMeseSelezionato.NumeroMese:D2}.csv";
-            var filePath = Path.Combine(DatabasePaths.ExportDirectory, fileName);
-            var builder = new StringBuilder();
-
-            builder.AppendLine("Periodo;Data;Ordine;PerID;Qual;Cognome e Nome;Appar.;Prof.;Tariffa;ORE ORD;ORE ADD;ORE SPER;ORE C.I.;Importo;Med. Rag.;TOTALE");
-
-            var periodo = $"{ContabilitaMeseSelezionato.Descrizione} {ContabilitaAnnoSelezionato}";
-            foreach (var item in ContabilitaSmzItems
-                         .OrdinaPerQualifica(x => x.Qualifica, x => x.Nominativo, x => x.DataDecorrenzaQualifica, perId: x => x.PerId)
-                         .ThenBy(x => x.DataServizio)
-                         .ThenBy(x => x.NumeroOrdineServizio)
-                         .ThenBy(x => x.Apparato)
-                         .ThenBy(x => x.FasciaProfondita))
+            var fileName = $"contabilita-immersioni-{ContabilitaAnnoSelezionato:D4}-{ContabilitaMeseSelezionato.NumeroMese:D2}.docx";
+            var filePath = SelezionaPercorsoEsportazioneWord(fileName);
+            if (filePath is null)
             {
-                builder.AppendLine(string.Join(";",
-                    Csv(periodo),
-                    Csv(item.DataServizioDescrizione),
-                    Csv(item.NumeroOrdineServizio),
-                    Csv(item.PerId),
-                    Csv(item.Qualifica),
-                    Csv(item.Nominativo),
-                    Csv(item.Apparato),
-                    Csv(item.FasciaProfondita),
-                    Csv(item.TariffaDisplay),
-                    Csv(item.OreOrdDisplay),
-                    Csv(item.OreAddDisplay),
-                    Csv(item.OreSperDisplay),
-                    Csv(item.OreCiDisplay),
-                    Csv(item.ImportoDisplay),
-                    Csv(string.Empty),
-                    Csv(item.ImportoDisplay)));
+                return;
             }
-
-            File.WriteAllText(filePath, builder.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
-            Stato = $"Export CSV creato: {filePath}";
+            WriteContabilitaDocx(filePath);
+            Stato = $"Prospetto Word contabilita immersioni creato: {filePath}";
             MessageBox.Show(
-                $"Export contabilita creato in:\n{filePath}",
-                "Export contabilita CSV",
+                $"Prospetto contabilita immersioni creato in:\n{filePath}",
+                "Export contabilita Word",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Export contabilita CSV", MessageBoxButton.OK, MessageBoxImage.Warning);
-            Stato = "Export contabilita CSV non riuscito.";
+            MessageBox.Show(ex.Message, "Export contabilita Word", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Stato = "Export Word contabilita non riuscito.";
         }
     }
 
@@ -677,6 +637,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     private void WriteAssistenzaSmzDocx(string filePath) => File.WriteAllBytes(filePath, BuildAssistenzaFacsimile().Docx);
 
+    private void WriteContabilitaDocx(string filePath) => ContabilitaImmersioniDocxWriter.Write(filePath, BuildContabilitaPrintDocument());
+
     private void WriteIndennitaFuoriSedeDocx(string filePath) => File.WriteAllBytes(filePath, BuildFuoriSedeFacsimile().Docx);
 
     private void WriteContabilitaExcelXlsx(string filePath)
@@ -776,7 +738,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
                 var numberStyle = alternata ? (isUltimaRigaOperatore ? 14 : 12) : (isUltimaRigaOperatore ? 10 : 6);
                 var cells = new List<string>
                 {
-                    TextCell(rowIndex, 1, index == 0 ? QualificaFormatter.AbbreviaPerVisualizzazione(group.Key.Qualifica) : string.Empty, textStyle),
+                    TextCell(rowIndex, 1, index == 0 ? QualificaFormatter.Abbrevia(group.Key.Qualifica) : string.Empty, textStyle),
                     TextCell(rowIndex, 2, index == 0 ? $"{group.Key.Cognome} {group.Key.Nome}".Trim() : string.Empty, textStyle),
                     TextCell(rowIndex, 3, riga.Apparato, textStyle),
                     TextCell(rowIndex, 4, riga.FasciaProfondita, textStyle),
@@ -991,7 +953,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             {
                 var item = righe[index];
                 var rigaStampa = AddPrintRow(table,
-                    index == 0 ? QualificaFormatter.AbbreviaPerVisualizzazione(group.Key.Qualifica) : string.Empty,
+                    index == 0 ? QualificaFormatter.Abbrevia(group.Key.Qualifica) : string.Empty,
                     index == 0 ? $"{group.Key.Cognome} {group.Key.Nome}".Trim() : string.Empty,
                     item.Apparato,
                     item.FasciaProfondita,

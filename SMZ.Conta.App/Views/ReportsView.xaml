@@ -237,10 +237,13 @@
                                            Foreground="{DynamicResource AppMutedTextBrush}"
                                            TextWrapping="Wrap" />
                                 <TextBlock Margin="0,6,0,0"
-                                           Text="Ogni immersione viene stampata su una pagina A4. Dal e Al hanno precedenza su mese e anno; Usa mese ripristina il periodo mensile."
+                                           Text="Ogni servizio viene stampato su una pagina A4 con tutte le immersioni e il personale presente. Dal e Al hanno precedenza su mese e anno; Usa mese ripristina il periodo mensile."
                                            Foreground="{DynamicResource AppMutedTextBrush}"
                                            FontSize="12"
                                            TextWrapping="Wrap" />
+                                <TextBlock Margin="0,8,0,0" Text="{Binding StampaRegistroMessaggio}"
+                                           Visibility="{Binding IsStampaRegistroInCorso, Converter={StaticResource BoolToVisibilityConverter}}"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource AppTextBrush}" TextWrapping="Wrap" />
                             </StackPanel>
 
                             <WrapPanel Grid.Column="2"
@@ -528,8 +531,8 @@
                                         Style="{DynamicResource SecondaryButtonStyle}" />
 
                                 <Button Margin="0,20,8,0"
-                                        Content="Esporta CSV"
-                                        Command="{Binding ExportContabilitaCsvCommand}"
+                                        Content="Esporta Word"
+                                        Command="{Binding ExportContabilitaDocxCommand}"
                                         Style="{DynamicResource SecondaryButtonStyle}" />
 
                                 <Button Margin="0,20,0,0"

@@ -75,7 +75,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private readonly RelayCommand _printRegistroImmersioniMensileCompattoCommand;
     private readonly RelayCommand _printContabilitaMensileCommand;
     private readonly RelayCommand _saveElaborazioneMensileCommand;
-    private readonly RelayCommand _exportContabilitaCsvCommand;
+    private readonly RelayCommand _exportContabilitaDocxCommand;
     private readonly RelayCommand _exportContabilitaExcelCommand;
     private readonly RelayCommand _exportAssistenzaSmzDocxCommand;
     private readonly RelayCommand _exportIndennitaFuoriSedeDocxCommand;
@@ -280,11 +280,11 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _reloadContabilitaCommand = new RelayCommand(CaricaContabilitaMensile, () => CanManageOperations);
         _reloadRegistroImmersioniCommand = new RelayCommand(CaricaRegistroImmersioniMensile, () => CanManageOperations);
         _reloadReportPersonaleCommand = new RelayCommand(CaricaReportPersonaleMensile, () => CanManageOperations);
-        _printRegistroImmersioniMensileCommand = new RelayCommand(() => StampaRegistroImmersioniMensile(RegistroImmersioniMensilePrintLayout.Normale), () => CanManageOperations);
-        _printRegistroImmersioniMensileCompattoCommand = new RelayCommand(() => StampaRegistroImmersioniMensile(RegistroImmersioniMensilePrintLayout.Compatto), () => CanManageOperations);
+        _printRegistroImmersioniMensileCommand = new RelayCommand(async () => await StampaRegistroImmersioniMensile(RegistroImmersioniMensilePrintLayout.Normale), () => CanManageOperations && !IsStampaRegistroInCorso);
+        _printRegistroImmersioniMensileCompattoCommand = new RelayCommand(async () => await StampaRegistroImmersioniMensile(RegistroImmersioniMensilePrintLayout.Compatto), () => CanManageOperations && !IsStampaRegistroInCorso);
         _printContabilitaMensileCommand = new RelayCommand(StampaContabilitaMensile, () => CanManageOperations);
         _saveElaborazioneMensileCommand = new RelayCommand(SalvaElaborazioneMensile, () => CanManageOperations);
-        _exportContabilitaCsvCommand = new RelayCommand(EsportaContabilitaCsv, () => CanManageOperations);
+        _exportContabilitaDocxCommand = new RelayCommand(EsportaContabilitaDocx, () => CanManageOperations);
         _exportContabilitaExcelCommand = new RelayCommand(EsportaContabilitaExcel, () => CanManageOperations);
         _exportAssistenzaSmzDocxCommand = new RelayCommand(EsportaAssistenzaSmzDocx, () => CanManageOperations);
         _exportIndennitaFuoriSedeDocxCommand = new RelayCommand(EsportaIndennitaFuoriSedeDocx, () => CanManageOperations);
@@ -1564,7 +1564,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     public RelayCommand SaveElaborazioneMensileCommand => _saveElaborazioneMensileCommand;
 
-    public RelayCommand ExportContabilitaCsvCommand => _exportContabilitaCsvCommand;
+    public RelayCommand ExportContabilitaDocxCommand => _exportContabilitaDocxCommand;
 
     public RelayCommand ExportContabilitaExcelCommand => _exportContabilitaExcelCommand;
 

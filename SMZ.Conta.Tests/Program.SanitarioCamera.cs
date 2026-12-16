@@ -106,7 +106,7 @@ internal static partial class Program
         var document = (FlowDocument)typeof(ServizioGiornalieroPrintService).GetMethod("BuildDocument", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(print, [repository.GetServizioGiornalieroById(id)!])!;
         AssertTrue(new TextRange(document.ContentStart, document.ContentEnd).Text.Contains("C.I."), "C.I. assente dalla stampa servizio.");
-        AssertTrue(new LibrettoSommozzatorePrintService().BuildPaginator(personaSalvata, repository.GetLibrettoSommozzatore(771)).PageCount > 1,
+        AssertTrue(new LibrettoSommozzatorePrintService().BuildPaginator(personaSalvata, repository.GetLibrettoSommozzatore(771), 2026).PageCount > 1,
             "Stampa libretto C.I. senza storico.");
         AssertTrue(new RegistroImmersioniMensilePrintService(repository).BuildPaginator(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31)).PageCount >= 2,
             "Stampa registro senza entrambe le immersioni.");

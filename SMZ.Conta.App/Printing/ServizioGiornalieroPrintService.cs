@@ -150,7 +150,7 @@ public sealed class ServizioGiornalieroPrintService
 
         foreach (var operatore in servizio.OperatoriSubEsterni)
         {
-            var qualifica = QualificaFormatter.AbbreviaPerVisualizzazione(operatore.Qualifica);
+            var qualifica = QualificaFormatter.Abbrevia(operatore.Qualifica);
             var nominativo = string.IsNullOrWhiteSpace(qualifica)
                 ? operatore.Nominativo
                 : $"{qualifica} {operatore.Nominativo}";
@@ -169,7 +169,7 @@ public sealed class ServizioGiornalieroPrintService
 
         foreach (var supporto in servizio.SupportiOccasionali.Where(item => item.Presente))
         {
-            var qualifica = QualificaFormatter.AbbreviaPerVisualizzazione(supporto.Qualifica);
+            var qualifica = QualificaFormatter.Abbrevia(supporto.Qualifica);
             var nominativo = string.IsNullOrWhiteSpace(qualifica)
                 ? supporto.Nominativo
                 : $"{qualifica} {supporto.Nominativo}";
@@ -752,7 +752,7 @@ public sealed class ServizioGiornalieroPrintService
 
     private static string FormatPersona(Personale persona)
     {
-        var qualifica = QualificaFormatter.AbbreviaPerVisualizzazione(persona.Qualifica);
+        var qualifica = QualificaFormatter.Abbrevia(persona.Qualifica);
         return string.IsNullOrWhiteSpace(qualifica)
             ? persona.NominativoCompleto
             : $"{qualifica} {persona.NominativoCompleto}";

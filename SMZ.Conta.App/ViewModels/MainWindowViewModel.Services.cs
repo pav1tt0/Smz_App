@@ -81,29 +81,57 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
     }
 
-    private void StampaRegistroImmersioniMensile(RegistroImmersioniMensilePrintLayout layout)
+    private bool _isStampaRegistroInCorso;
+    private string _stampaRegistroMessaggio = string.Empty;
+
+    public bool IsStampaRegistroInCorso
     {
+        get => _isStampaRegistroInCorso;
+        private set
+        {
+            if (!SetProperty(ref _isStampaRegistroInCorso, value)) return;
+            _printRegistroImmersioniMensileCommand.RaiseCanExecuteChanged();
+            _printRegistroImmersioniMensileCompattoCommand.RaiseCanExecuteChanged();
+        }
+    }
+
+    public string StampaRegistroMessaggio
+    {
+        get => _stampaRegistroMessaggio;
+        private set => SetProperty(ref _stampaRegistroMessaggio, value);
+    }
+
+    private async Task StampaRegistroImmersioniMensile(RegistroImmersioniMensilePrintLayout layout)
+    {
+        if (!CanManageOperations || IsStampaRegistroInCorso) return;
         if (!TryGetPeriodoRegistro(out var inizio, out var fine, out var errore))
         {
             Stato = errore;
             return;
         }
 
+        await EseguiStampaRegistroAsync(progress => _registroImmersioniMensilePrintService.PrintAsync(inizio, fine, layout, progress));
+    }
+
+    private async Task EseguiStampaRegistroAsync(Func<IProgress<string>, Task<bool>> print)
+    {
+        if (!CanManageOperations || IsStampaRegistroInCorso) return;
+        IsStampaRegistroInCorso = true;
+        StampaRegistroMessaggio = "Seleziona la stampante per il registro immersioni...";
+        var progress = new Progress<string>(message =>
+        {
+            if (IsStampaRegistroInCorso) StampaRegistroMessaggio = message;
+        });
         try
         {
-            _registroImmersioniMensilePrintService.Print(
-                inizio,
-                fine,
-                layout);
-            Stato = layout == RegistroImmersioniMensilePrintLayout.Compatto
-                ? "Stampa registro immersioni compatta inviata."
-                : "Stampa registro immersioni inviata.";
+            var inviata = await print(progress);
+            Stato = inviata ? "Stampa registro immersioni inviata." : "Stampa registro immersioni annullata.";
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Stampa registro immersioni", MessageBoxButton.OK, MessageBoxImage.Warning);
-            Stato = "Stampa registro immersioni non riuscita.";
+            Stato = $"Stampa registro immersioni non riuscita: {ex.Message}";
         }
+        finally { IsStampaRegistroInCorso = false; }
     }
 
     private void ApriServizioSelezionato()

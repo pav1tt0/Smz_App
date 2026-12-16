@@ -18,6 +18,14 @@ public sealed class RegistroImmersioneRiga
 
     public string ScopoImmersione { get; set; } = string.Empty;
 
+    public string DirettoreImmersioneQualifica { get; set; } = string.Empty;
+
+    public string DirettoreImmersioneNominativo { get; set; } = string.Empty;
+
+    public string DirettoreImmersioneDisplay => string.Join(" ",
+        new[] { QualificaFormatter.Abbrevia(DirettoreImmersioneQualifica), DirettoreImmersioneNominativo }
+            .Where(value => !string.IsNullOrWhiteSpace(value)));
+
     public string CategoriaRegistro { get; set; } = string.Empty;
 
     public int PerId { get; set; }

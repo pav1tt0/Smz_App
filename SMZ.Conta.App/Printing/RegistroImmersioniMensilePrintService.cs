@@ -1,9 +1,12 @@
 using System.Globalization;
+using System.IO;
 using System.Printing;
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Threading;
 using SMZ.Conta.App.Data;
 using SMZ.Conta.App.Models;
 
@@ -24,18 +27,20 @@ public sealed class RegistroImmersioniMensilePrintService
         _repository = repository;
     }
 
-    public void Print(
+    public Task<bool> PrintAsync(
         int anno,
         int mese,
         string meseDescrizione,
-        RegistroImmersioniMensilePrintLayout layout = RegistroImmersioniMensilePrintLayout.Normale)
+        RegistroImmersioniMensilePrintLayout layout = RegistroImmersioniMensilePrintLayout.Normale,
+        IProgress<string>? progress = null)
     {
         var inizio = new DateOnly(anno, mese, 1);
-        Print(inizio, inizio.AddMonths(1).AddDays(-1), layout);
+        return PrintAsync(inizio, inizio.AddMonths(1).AddDays(-1), layout, progress);
     }
 
-    public void Print(DateOnly inizio, DateOnly fine,
-        RegistroImmersioniMensilePrintLayout layout = RegistroImmersioniMensilePrintLayout.Normale)
+    public async Task<bool> PrintAsync(DateOnly inizio, DateOnly fine,
+        RegistroImmersioniMensilePrintLayout layout = RegistroImmersioniMensilePrintLayout.Normale,
+        IProgress<string>? progress = null)
     {
 
         var dialog = new PrintDialog
@@ -45,15 +50,63 @@ public sealed class RegistroImmersioniMensilePrintService
         };
         if (dialog.ShowDialog() != true)
         {
-            return;
+            return false;
         }
 
-        dialog.PrintDocument(BuildPaginator(inizio, fine, layout), $"Registro immersioni {inizio:dd-MM-yyyy} - {fine:dd-MM-yyyy}");
+        // Transfer only printer settings. WPF documents and printer objects are
+        // created, paginated, submitted and disposed on the same STA worker.
+        var serverName = dialog.PrintQueue.HostingPrintServer.Name;
+        var queueName = dialog.PrintQueue.Name;
+        using var ticketStream = dialog.PrintTicket.GetXmlStream();
+        var ticket = ticketStream.ToArray();
+        await PrepareAndPrintAsync(inizio, fine, layout, paginator =>
+        {
+            using var server = new PrintServer(serverName);
+            using var queue = new PrintQueue(server, queueName);
+            using var stream = new MemoryStream(ticket);
+            var workerDialog = new PrintDialog { PrintQueue = queue, PrintTicket = new PrintTicket(stream) };
+            workerDialog.PrintDocument(paginator, $"Registro immersioni {inizio:dd-MM-yyyy} - {fine:dd-MM-yyyy}");
+        }, progress);
+        return true;
+    }
+
+    private Task PrepareAndPrintAsync(DateOnly inizio, DateOnly fine,
+        RegistroImmersioniMensilePrintLayout layout, Action<DocumentPaginator> submit, IProgress<string>? progress)
+    {
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var culture = CultureInfo.CurrentCulture;
+        var uiCulture = CultureInfo.CurrentUICulture;
+        var thread = new Thread(() =>
+        {
+            Exception? error = null;
+            try
+            {
+                CultureInfo.CurrentCulture = culture;
+                CultureInfo.CurrentUICulture = uiCulture;
+                var paginator = BuildPaginator(inizio, fine, layout, progress);
+                progress?.Report("Invio del registro alla stampante in corso...");
+                submit(paginator);
+            }
+            catch (Exception ex) { error = ex; }
+            finally
+            {
+                try { Dispatcher.CurrentDispatcher.InvokeShutdown(); }
+                catch (Exception ex) { error ??= ex; }
+            }
+
+            if (error is null) completion.SetResult();
+            else completion.SetException(error);
+        }) { IsBackground = true, Name = "SMZ - Stampa registro immersioni" };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        return completion.Task;
     }
 
     public DocumentPaginator BuildPaginator(DateOnly inizio, DateOnly fine,
-        RegistroImmersioniMensilePrintLayout layout = RegistroImmersioniMensilePrintLayout.Normale)
+        RegistroImmersioniMensilePrintLayout layout = RegistroImmersioniMensilePrintLayout.Normale,
+        IProgress<string>? progress = null)
     {
+        progress?.Report("Lettura dei servizi e del personale del registro...");
         var righe = _repository.GetRegistroImmersioni(inizio, fine);
         var servizi = _repository.GetServiziGiornalieriRecenti(maxItems: -1,
                 dataInizio: inizio.ToString("yyyy-MM-dd"), dataFine: fine.ToString("yyyy-MM-dd"))
@@ -72,40 +125,28 @@ public sealed class RegistroImmersioniMensilePrintService
         var sheets = new List<FlowDocument>();
         var cover = NewSheet();
         var periodo = $"Dal {inizio:dd/MM/yyyy} al {fine:dd/MM/yyyy}";
-        AddCoverPage(cover, periodo);
+        AddCoverPage(cover, FormatMese(inizio, fine));
         sheets.Add(cover);
         foreach (var servizio in servizi)
         {
+            progress?.Report($"Preparazione servizio {sheets.Count} di {servizi.Count}...");
+            var sheet = NewSheet();
+            AddServicePage(sheet, servizio, persone, cataloghi);
+            sheet.Blocks.Add(new Paragraph(new Run($"Responsabile del servizio: {FormatPersona(servizio.ResponsabileServizioPerId, persone)}")));
             foreach (var immersione in servizio.Immersioni.OrderBy(item => item.NumeroImmersione))
             {
-                var sheet = NewSheet();
-                var scheda = new ServizioGiornaliero
-                {
-                    DataServizio = servizio.DataServizio,
-                    NumeroOrdineServizio = servizio.NumeroOrdineServizio,
-                    OrarioServizio = servizio.OrarioServizio,
-                    ResponsabileServizioPerId = servizio.ResponsabileServizioPerId,
-                    LocalitaOperativaId = immersione.LocalitaOperativaId ?? servizio.LocalitaOperativaId,
-                    ScopoImmersioneId = immersione.ScopoImmersioneId ?? servizio.ScopoImmersioneId,
-                    UnitaNavaleId = servizio.UnitaNavaleId,
-                    UnitaNavaliAggiuntiveIds = servizio.UnitaNavaliAggiuntiveIds,
-                    FuoriSede = servizio.FuoriSede,
-                    AttivitaSvolta = servizio.AttivitaSvolta,
-                    Immersioni = [immersione],
-                    Partecipanti = servizio.Partecipanti.Where(p => immersione.Partecipazioni.Any(i => i.ServizioPartecipanteId == p.ServizioPartecipanteId)).ToList(),
-                    OperatoriSubEsterni = servizio.OperatoriSubEsterni.Where(p => immersione.PartecipazioniEsterne.Any(i => i.ServizioOperatoreSubEsternoId == p.ServizioOperatoreSubEsternoId)).ToList(),
-                };
-                AddDayPage(sheet, servizio.DataServizio, servizio.NumeroOrdineServizio, [scheda], persone, cataloghi);
-                sheet.Blocks.Add(new Paragraph(new Run($"Responsabile del servizio: {FormatPersona(servizio.ResponsabileServizioPerId, persone)}")));
-                if (!string.IsNullOrWhiteSpace(immersione.Note)) sheet.Blocks.Add(new Paragraph(new Run($"Note immersione: {immersione.Note}")));
-                sheets.Add(sheet);
+                if (!string.IsNullOrWhiteSpace(immersione.Note))
+                    sheet.Blocks.Add(new Paragraph(new Run($"Note immersione {immersione.NumeroImmersione}: {immersione.Note}")));
             }
+            sheets.Add(sheet);
         }
         var summary = NewSheet();
         summary.Blocks.Add(BuildRiepilogoTable(periodo, righe));
         summary.Blocks.Add(BuildResponsabileSignature());
         sheets.Add(summary);
-        return new SingleSheetDocumentPaginator(sheets, SingleSheetDocumentPaginator.A4);
+        progress?.Report($"Impaginazione di {sheets.Count} pagine A4 in corso...");
+        return new SingleSheetDocumentPaginator(sheets, SingleSheetDocumentPaginator.A4,
+            pagina => progress?.Report($"Impaginazione pagina {pagina} di {sheets.Count}..."));
     }
 
     private static double GetFontSize(RegistroImmersioniMensilePrintLayout layout) =>
@@ -113,6 +154,15 @@ public sealed class RegistroImmersioniMensilePrintService
 
     private static Thickness GetPagePadding(RegistroImmersioniMensilePrintLayout layout) =>
         new Thickness(36);
+
+    private static string FormatMese(DateOnly inizio, DateOnly fine)
+    {
+        var cultura = CultureInfo.GetCultureInfo("it-IT");
+        string Mese(DateOnly data) => cultura.TextInfo.ToTitleCase(data.ToString("MMMM yyyy", cultura));
+        return inizio.Year == fine.Year && inizio.Month == fine.Month
+            ? $"Mese di {Mese(inizio)}"
+            : $"Mesi da {Mese(inizio)} a {Mese(fine)}";
+    }
 
     private static void AddCoverPage(FlowDocument document, string periodo)
     {
@@ -126,11 +176,9 @@ public sealed class RegistroImmersioniMensilePrintService
         AddCentered(document, periodo, 13, FontWeights.Bold, new Thickness(0, 12, 0, 0));
     }
 
-    private void AddDayPage(
+    private void AddServicePage(
         FlowDocument document,
-        DateOnly dataServizio,
-        string numeroOrdineServizio,
-        IEnumerable<ServizioGiornaliero> servizi,
+        ServizioGiornaliero servizio,
         IReadOnlyDictionary<int, Personale> persone,
         CataloghiServizioSnapshot cataloghi)
     {
@@ -139,9 +187,9 @@ public sealed class RegistroImmersioniMensilePrintService
             BreakPageBefore = false,
         };
 
-        var titleText = string.IsNullOrWhiteSpace(numeroOrdineServizio)
-            ? dataServizio.ToString("dddd dd/MM/yyyy", CultureInfo.CurrentCulture).ToUpper(CultureInfo.CurrentCulture)
-            : $"{dataServizio.ToString("dddd dd/MM/yyyy", CultureInfo.CurrentCulture).ToUpper(CultureInfo.CurrentCulture)} - Ordine servizio {numeroOrdineServizio}";
+        var titleText = string.IsNullOrWhiteSpace(servizio.NumeroOrdineServizio)
+            ? servizio.DataServizio.ToString("dddd dd/MM/yyyy", CultureInfo.CurrentCulture).ToUpper(CultureInfo.CurrentCulture)
+            : $"{servizio.DataServizio.ToString("dddd dd/MM/yyyy", CultureInfo.CurrentCulture).ToUpper(CultureInfo.CurrentCulture)} - Ordine servizio {servizio.NumeroOrdineServizio}";
         var title = new Paragraph(new Run(titleText))
         {
             FontSize = 11,
@@ -152,15 +200,12 @@ public sealed class RegistroImmersioniMensilePrintService
         };
         section.Blocks.Add(title);
 
-        foreach (var servizio in servizi)
-        {
-            section.Blocks.Add(new Paragraph(new Run($"SCHEDA IMMERSIONE N. {servizio.Immersioni.Single().NumeroImmersione}")) { FontSize = 15, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center });
-            section.Blocks.Add(BuildServizioHeaderTable(servizio, persone, cataloghi));
-            section.Blocks.Add(BuildIndennitaTable(servizio, cataloghi));
-            section.Blocks.Add(BuildPersonaleTable(servizio, persone, cataloghi));
-            section.Blocks.Add(BuildAttivitaSvoltaTable(servizio));
-            section.Blocks.Add(new Paragraph { Margin = new Thickness(0, 2, 0, 6) });
-        }
+        section.Blocks.Add(new Paragraph(new Run("SCHEDA SERVIZIO - REGISTRO IMMERSIONI")) { FontSize = 15, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center });
+        section.Blocks.Add(BuildServizioHeaderTable(servizio, persone, cataloghi));
+        section.Blocks.Add(BuildIndennitaTable(servizio, cataloghi));
+        section.Blocks.Add(BuildPersonaleTable(servizio, persone, cataloghi));
+        section.Blocks.Add(BuildAttivitaSvoltaTable(servizio));
+        section.Blocks.Add(new Paragraph { Margin = new Thickness(0, 2, 0, 6) });
 
         document.Blocks.Add(section);
     }
@@ -178,8 +223,8 @@ public sealed class RegistroImmersioniMensilePrintService
             servizio.DataServizio.ToString("dd/MM/yyyy", CultureInfo.CurrentCulture),
             servizio.NumeroOrdineServizio,
             servizio.OrarioServizio,
-            ResolveLocalita(servizio.LocalitaOperativaId, cataloghi),
-            ResolveScopo(servizio.ScopoImmersioneId, cataloghi));
+            FormatDettaglioImmersioni(servizio, immersione => ResolveLocalita(immersione.LocalitaOperativaId ?? servizio.LocalitaOperativaId, cataloghi)),
+            FormatDettaglioImmersioni(servizio, immersione => ResolveScopo(immersione.ScopoImmersioneId ?? servizio.ScopoImmersioneId, cataloghi)));
 
         var roleTable = CreateTable(85, 145, 145, 145, 150);
         AddHeaderRow(roleTable, "IMMERSIONE", "DIRETTORE IMMERSIONE", "OPERATORE SOCCORSO", "ASSISTENZA BLSD", "ASSIST. SANITARIA");
@@ -227,8 +272,8 @@ public sealed class RegistroImmersioniMensilePrintService
         IReadOnlyDictionary<int, Personale> persone,
         CataloghiServizioSnapshot cataloghi)
     {
-        var table = CreateTable(95, 255, 165, 75, 75);
-        AddHeaderRow(table, "QUAL.", "COGNOME E NOME", "TIPOLOGIA", "PROF. Mt.", "ORE IMM.");
+        var table = CreateTable(80, 190, 55, 65, 145, 65, 65);
+        AddHeaderRow(table, "QUAL.", "COGNOME E NOME", "IMM.", "CATEG.", "TIPOLOGIA", "PROF. Mt.", "ORE IMM.");
 
         var righe = servizio.Partecipanti
             .Where(item => item.Presente)
@@ -238,15 +283,27 @@ public sealed class RegistroImmersioniMensilePrintService
 
         if (righe.Count == 0)
         {
-            AddRow(table, string.Empty, "Nessun personale SMZ presente", string.Empty, string.Empty, string.Empty);
+            AddRow(table, string.Empty, "Nessun personale SMZ presente", string.Empty, string.Empty, string.Empty, string.Empty, string.Empty);
             return table;
         }
 
         var alternanza = new AlternanzaPersone<(int? PerId, long? EsternoId)>();
-        foreach (var row in righe)
+        foreach (var gruppo in righe.GroupBy(row => (row.PerId, row.OperatoreEsternoId)))
         {
-            var rigaStampa = AddRow(table, row.Qualifica, row.Nominativo, row.Tipologia, row.Profondita, row.Ore);
-            PrintTheme.ApplyPersonBackground(rigaStampa, alternanza.IsAlternata((row.PerId, row.OperatoreEsternoId)));
+            var primaRiga = true;
+            var alternata = alternanza.IsAlternata(gruppo.Key);
+            foreach (var row in gruppo)
+            {
+                var valori = new[] { row.Immersione, row.Categoria, row.Tipologia, row.Profondita, row.Ore };
+                var rigaStampa = AddRow(table, primaRiga ? new[] { row.Qualifica, row.Nominativo }.Concat(valori).ToArray() : valori);
+                if (primaRiga)
+                {
+                    rigaStampa.Cells[0].RowSpan = gruppo.Count();
+                    rigaStampa.Cells[1].RowSpan = gruppo.Count();
+                }
+                PrintTheme.ApplyPersonBackground(rigaStampa, alternata);
+                primaRiga = false;
+            }
         }
 
         return table;
@@ -263,7 +320,7 @@ public sealed class RegistroImmersioniMensilePrintService
             yield break;
         }
 
-        var partecipazioni = servizio.Immersioni
+        var partecipazioni = servizio.Immersioni.OrderBy(item => item.NumeroImmersione)
             .SelectMany(immersione => immersione.Partecipazioni
                 .Where(item => item.ServizioPartecipanteId == partecipante.ServizioPartecipanteId)
                 .Select(item => (immersione, partecipazione: item)))
@@ -272,8 +329,10 @@ public sealed class RegistroImmersioniMensilePrintService
         if (partecipazioni.Count == 0)
         {
             yield return new RegistroPrintPersonaleRow(
-                QualificaFormatter.AbbreviaPerVisualizzazione(persona.Qualifica),
+                QualificaFormatter.Abbrevia(persona.Qualifica),
                 persona.NominativoCompleto,
+                string.Empty,
+                string.Empty,
                 string.Empty,
                 string.Empty,
                 string.Empty,
@@ -287,8 +346,10 @@ public sealed class RegistroImmersioniMensilePrintService
                 .FirstOrDefault(tipo => tipo.TipologiaImmersioneOperativaId == item.partecipazione.TipologiaImmersioneOperativaId)
                 ?.Descrizione ?? string.Empty;
             yield return new RegistroPrintPersonaleRow(
-                QualificaFormatter.AbbreviaPerVisualizzazione(persona.Qualifica),
+                QualificaFormatter.Abbrevia(persona.Qualifica),
                 persona.NominativoCompleto,
+                item.immersione.NumeroImmersione.ToString(CultureInfo.CurrentCulture),
+                ResolveCategoria(item.partecipazione.CategoriaContabileOreId, cataloghi),
                 tipologia,
                 item.partecipazione.ProfonditaMetri?.ToString(CultureInfo.CurrentCulture) ?? string.Empty,
                 item.partecipazione.OreImmersione is { } ore ? ore.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty,
@@ -301,7 +362,7 @@ public sealed class RegistroImmersioniMensilePrintService
         ServizioOperatoreSubEsterno operatore,
         CataloghiServizioSnapshot cataloghi)
     {
-        var partecipazioni = servizio.Immersioni
+        var partecipazioni = servizio.Immersioni.OrderBy(item => item.NumeroImmersione)
             .SelectMany(immersione => immersione.PartecipazioniEsterne
                 .Where(item => item.ServizioOperatoreSubEsternoId == operatore.ServizioOperatoreSubEsternoId)
                 .Select(item => (immersione, partecipazione: item)))
@@ -310,8 +371,10 @@ public sealed class RegistroImmersioniMensilePrintService
         if (partecipazioni.Count == 0)
         {
             yield return new RegistroPrintPersonaleRow(
-                QualificaFormatter.AbbreviaPerVisualizzazione(operatore.Qualifica),
+                QualificaFormatter.Abbrevia(operatore.Qualifica),
                 $"{operatore.Nominativo} ({operatore.Reparto})",
+                string.Empty,
+                string.Empty,
                 string.Empty,
                 string.Empty,
                 string.Empty,
@@ -325,8 +388,10 @@ public sealed class RegistroImmersioniMensilePrintService
                 .FirstOrDefault(tipo => tipo.TipologiaImmersioneOperativaId == item.partecipazione.TipologiaImmersioneOperativaId)
                 ?.Descrizione ?? string.Empty;
             yield return new RegistroPrintPersonaleRow(
-                QualificaFormatter.AbbreviaPerVisualizzazione(operatore.Qualifica),
+                QualificaFormatter.Abbrevia(operatore.Qualifica),
                 $"{operatore.Nominativo} ({operatore.Reparto})",
+                item.immersione.NumeroImmersione.ToString(CultureInfo.CurrentCulture),
+                ResolveCategoria(item.partecipazione.CategoriaContabileOreId, cataloghi),
                 tipologia,
                 item.partecipazione.ProfonditaMetri?.ToString(CultureInfo.CurrentCulture) ?? string.Empty,
                 item.partecipazione.OreImmersione is { } ore ? ore.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty,
@@ -421,6 +486,21 @@ public sealed class RegistroImmersioniMensilePrintService
             ? cataloghi.LocalitaOperative.FirstOrDefault(item => item.LocalitaOperativaId == value)?.Descrizione ?? string.Empty
             : string.Empty;
 
+    private static string FormatDettaglioImmersioni(ServizioGiornaliero servizio, Func<ServizioImmersione, string> descrizione)
+    {
+        var valori = servizio.Immersioni.OrderBy(item => item.NumeroImmersione)
+            .Select(item => (item.NumeroImmersione, Testo: descrizione(item))).ToList();
+        return valori.Select(item => item.Testo).Distinct().Count() == 1
+            ? valori[0].Testo
+            : string.Join("\n", valori.Select(item => $"Imm. {item.NumeroImmersione}: {item.Testo}"));
+    }
+
+    private static string ResolveCategoria(int? id, CataloghiServizioSnapshot cataloghi)
+    {
+        var codice = cataloghi.CategorieContabiliOre.FirstOrDefault(item => item.CategoriaContabileOreId == id)?.Codice ?? string.Empty;
+        return codice == "CI" ? "C.I." : codice;
+    }
+
     private static string ResolveScopo(int? id, CataloghiServizioSnapshot cataloghi) =>
         id is { } value
             ? cataloghi.ScopiImmersione.FirstOrDefault(item => item.ScopoImmersioneId == value)?.Descrizione ?? string.Empty
@@ -438,7 +518,7 @@ public sealed class RegistroImmersioniMensilePrintService
             return string.Empty;
         }
 
-        var qualifica = QualificaFormatter.AbbreviaPerVisualizzazione(persona.Qualifica);
+        var qualifica = QualificaFormatter.Abbrevia(persona.Qualifica);
         return string.IsNullOrWhiteSpace(qualifica)
             ? persona.NominativoCompleto
             : $"{qualifica} {persona.NominativoCompleto}";
@@ -544,6 +624,8 @@ public sealed class RegistroImmersioniMensilePrintService
     private sealed record RegistroPrintPersonaleRow(
         string Qualifica,
         string Nominativo,
+        string Immersione,
+        string Categoria,
         string Tipologia,
         string Profondita,
         string Ore,

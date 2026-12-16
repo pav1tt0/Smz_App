@@ -201,7 +201,7 @@ internal static partial class Program
                 AssertTrue(model.Headers.SequenceEqual(new[] { "Qualifica", "Nome", "Giornate svolte", "Totale" }), "Colonne assistenza aggiornate anche nel Word");
                 var data = xml.Descendants(w + "tbl").Single().Elements(w + "tr").Skip(1).Single()
                     .Elements(w + "tc").Select(c => string.Concat(c.Descendants(w + "t").Select(t => t.Value))).ToArray();
-                AssertTrue(data.SequenceEqual(new[] { "Ispettore", "Esempio Assistenza", "02/03/2027, 05/03/2027", "2" }), "Word: qualifica, nome, date distinte ordinate e totale coerente");
+                AssertTrue(data.SequenceEqual(new[] { "Isp.", "Esempio Assistenza", "02/03/2027, 05/03/2027", "2" }), "Word: qualifica abbreviata, nome, date distinte ordinate e totale coerente");
                 using var offsiteArchive = new ZipArchive(new MemoryStream(offsite.Docx), ZipArchiveMode.Read);
                 var offsiteXml = XDocument.Load(offsiteArchive.GetEntry("word/document.xml")!.Open());
                 AssertEqual(offsiteXml.Descendants(w + "tblGrid").Single().ToString(), xml.Descendants(w + "tblGrid").Single().ToString(), "Larghezze delle colonne come nel fuori sede");
